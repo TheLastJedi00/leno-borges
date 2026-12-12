@@ -85,13 +85,23 @@ const pagavel = (s: Syntax) =>
         '}',
       ];
 
-/** Método `pagar` de quem assina o contrato (no Java, público, como a interface exige). */
-const pagar = (s: Syntax, text: string) =>
-  method(s, 'pagar', `{k:return} {v:"${text} "} + {n:valor};`, {
-    ret: TEXT,
-    pub: true,
-    params: [['valor', INT]],
-  });
+/** Cabeçalho de `pagar(valor)` de quem assina o contrato (no Java, público, como a interface exige). */
+const pagarHead = (s: Syntax, param: string) =>
+  s === 'java'
+    ? `  {k:public} {t:String} {f:pagar}({t:int} {n:${param}}) {`
+    : s === 'ts'
+      ? `  {f:pagar}({n:${param}}: {t:number}): {t:string} {`
+      : `  {f:pagar}({n:${param}}) {`;
+
+/** `pagar` numa linha, com o parâmetro curto (`v`), para o checkout caber com o gaveteiro. */
+const pagar = (s: Syntax, text: string) => `${pagarHead(s, 'v')} {k:return} {v:"${text} "} + {n:v}; }`;
+
+/** `pagar` em três linhas, com o parâmetro `valor` (slide da interface). */
+const pagarLong = (s: Syntax, text: string) => [
+  pagarHead(s, 'valor'),
+  `    {k:return} {v:"${text} "} + {n:valor};`,
+  '  }',
+];
 
 export const code = {
   /** Slide 2: um `if` para cada tipo. */
@@ -199,7 +209,7 @@ export const code = {
   contract: bySyntax((s) => [
     ...pagavel(s),
     cls('Pix', impl(s, 'Pagavel')),
-    pagar(s, 'Pix de'),
+    ...pagarLong(s, 'Pix de'),
     '}',
     ...noMain(s),
     s === 'js' ? create(s, 'p', 'Pix') : asParent(s, 'p', 'Pagavel', '{k:new} {t:Pix}()'),
@@ -273,12 +283,8 @@ export const only = {
   overload: [
     '{k:class} {t:Forma} {}',
     '{k:class} {t:Circulo} {k:extends} {t:Forma} {}',
-    '{k:static} {k:void} {f:imprimir}({t:Forma} {n:f}) {',
-    `  ${print('java', '{v:"Forma"}')}`,
-    '}',
-    '{k:static} {k:void} {f:imprimir}({t:Circulo} {n:c}) {',
-    `  ${print('java', '{v:"Circulo"}')}`,
-    '}',
+    `{k:static} {k:void} {f:imprimir}({t:Forma} {n:f}) { ${print('java', '{v:"Forma"}')} }`,
+    `{k:static} {k:void} {f:imprimir}({t:Circulo} {n:c}) { ${print('java', '{v:"Circulo"}')} }`,
     '{c:// no main}',
     '{t:Forma} {n:f} = {k:new} {t:Circulo}();',
     '{f:imprimir}({n:f});',

@@ -113,7 +113,7 @@ export const deck: Deck = {
       id: 'mesma-chamada',
       kind: 'scene',
       depth: 'core',
-      title: 'A mesma chamada, respostas diferentes',
+      title: 'Uma chamada, várias respostas',
       description: 'O gaveteiro formas com um Quadrado e um Circulo; o laço aperta area() em cada gaveta.',
       code: code.sameCall,
       steps: [
@@ -242,7 +242,7 @@ export const deck: Deck = {
       id: 'abstrata',
       kind: 'scene',
       depth: 'core',
-      title: 'Classe abstrata: a mãe que não vira objeto',
+      title: 'Abstrata: a mãe que não vira objeto',
       description: 'A planta Forma tem o selo de abstrata e o botão area só com o contorno; o new bate no selo.',
       code: code.abstract,
       steps: [
@@ -349,13 +349,13 @@ export const deck: Deck = {
             ts: 'Pix implements Pagavel: assina o contrato e cumpre com pagar().',
             java: 'Pix implements Pagavel: assina o contrato e cumpre com pagar().',
           },
-          activeLine: L3(4, 7, 8),
+          activeLine: L3(6, 9, 10),
           objects: pix(),
           chests: [ref('p', '#X1', 'Pagavel')],
         },
         {
           caption: 'p.pagar(50): quem paga é o Pix.',
-          activeLine: L3(5, 8, 9),
+          activeLine: L3(7, 10, 11),
           objects: pix(true),
           stack: stack(
             [
@@ -526,16 +526,16 @@ export const deck: Deck = {
       steps: [
         {
           caption: 'Dois imprimir: um recebe Forma, outro recebe Circulo (sobrecarga).',
-          activeLine: 6,
+          activeLine: 4,
         },
         {
-          caption: 'f guarda um Circulo, mas a etiqueta é Forma: a sobrecarga escolhe pela etiqueta.',
-          activeLine: 11,
+          caption: 'f guarda um Circulo, mas a etiqueta é Forma: vai o imprimir da Forma.',
+          activeLine: 7,
           output: 'Forma',
         },
         {
-          caption: 'Com a etiqueta Circulo, vai o outro. A sobrescrita escolhe pelo objeto; a sobrecarga, pela etiqueta.',
-          activeLine: 12,
+          caption: 'Com a etiqueta Circulo, vai o outro: a sobrecarga olha a etiqueta.',
+          activeLine: 8,
           output: 'Forma\nCirculo',
         },
       ],
@@ -665,7 +665,7 @@ export const deck: Deck = {
       kind: 'cards',
       depth: 'core',
       title: 'Os quatro pilares',
-      columns: 4,
+      columns: 2,
       cards: [
         { title: 'Abstração', value: '{k:class} {t:Aluno}', text: 'Guardar o que importa.' },
         { title: 'Encapsulamento', value: '{k:private} {n:saldo}', text: 'O objeto protege os dados.' },
