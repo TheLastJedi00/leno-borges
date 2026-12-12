@@ -436,6 +436,12 @@ export const pt: Dictionary = {
               'Como juntar os dados e o comportamento de uma coisa num objeto, explicado com a planta de um baú e os baús construídos a partir dela.',
             duration: '10 min a 3 h',
           },
+          'construtor-e-encapsulamento': {
+            title: 'Construtor e Encapsulamento',
+            summary:
+              'Como o objeto já nasce pronto e protege os próprios dados, explicado com o cadeado do compartimento que só abre por dentro.',
+            duration: '10 min a 3 h',
+          },
         },
       },
     },
@@ -508,6 +514,7 @@ export const pt: Dictionary = {
       objectLabel: 'objeto',
       objectBlueprint: 'planta da classe',
       objectAt: 'em',
+      objectPrivate: 'privado',
       objectMethods: 'métodos',
     },
   },

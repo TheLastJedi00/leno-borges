@@ -28,7 +28,7 @@ export interface TrackLessons {
     | 'listas'
     | 'lacos-de-repeticao'
     | 'funcoes';
-  'programacao-orientada-a-objetos': 'classes-e-objetos';
+  'programacao-orientada-a-objetos': 'classes-e-objetos' | 'construtor-e-encapsulamento';
 }
 export type TrackId = keyof TrackLessons;
 export type LessonId = TrackLessons[TrackId];
@@ -56,7 +56,7 @@ export function lessonText(texts: TrackTexts, track: string, lesson: string): Le
 export interface Lesson {
   slug: LessonId;
   syntaxes: Syntax[];
-  /** Quantidade de slides por roteiro, mostrada no catálogo (um teste confere com o deck). */
+  /** Quantidade de slides por roteiro, mostrada no catálogo (um teste confere com o deck; no Completo, o da sintaxe que vê mais). */
   counts: { essencial: number; completo: number };
   /** Carrega o deck sob demanda (um chunk por aula). */
   load: () => Promise<Deck>;
@@ -302,6 +302,10 @@ export interface ObjectField {
   focus?: boolean;
   /** Acesso recusado (vermelho). */
   error?: boolean;
+  /** Privado (`private`, `#`): compartimento com cadeado. */
+  locked?: boolean;
+  /** Cadeado aberto: o acesso vem de dentro do objeto (um método dele). */
+  open?: boolean;
 }
 
 /** Botão do objeto (método). */
@@ -532,6 +536,8 @@ export interface BranchChoice {
   laps?: number;
   /** Valor que a função devolve com esse valor, como no código (`"Aprovado"`) (pilha). */
   returns?: string;
+  /** Valores dos compartimentos (por nome) dos objetos depois de rodar com esse valor. */
+  fields?: Record<string, string>;
 }
 
 /**
@@ -559,6 +565,8 @@ export interface BranchSlide extends SlideBase {
    * devolve o `returns` do valor.
    */
   stack?: BySyntax<Omit<StackState, 'returning'>>;
+  /** Objetos; os compartimentos recebem os valores de `fields` do valor escolhido. */
+  objects?: BySyntax<ObjectState[]>;
   choices: BranchChoice[];
   /** Valor escolhido no começo (índice em `choices`). */
   start?: number;
@@ -676,6 +684,12 @@ export const tracks: Track[] = [
         syntaxes: ['js', 'ts', 'java'],
         counts: { essencial: 10, completo: 21 },
         load: () => import('./decks/classes-e-objetos/deck.pt').then((m) => m.deck),
+      },
+      {
+        slug: 'construtor-e-encapsulamento',
+        syntaxes: ['js', 'ts', 'java'],
+        counts: { essencial: 10, completo: 20 },
+        load: () => import('./decks/construtor-e-encapsulamento/deck.pt').then((m) => m.deck),
       },
     ],
   },

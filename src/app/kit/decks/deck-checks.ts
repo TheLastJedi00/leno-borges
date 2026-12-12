@@ -51,11 +51,14 @@ export function deckProblems(deck: Deck, lesson: Lesson): string[] {
     }
   }
 
+  // O Completo pode variar por sintaxe (slides exclusivos): o catálogo mostra o da sintaxe que vê mais.
+  const completos = lesson.syntaxes.map((s) => visibleSlides(deck, 'completo', s).length);
+  if (Math.max(...completos) !== lesson.counts.completo) {
+    problems.push(`completo: até ${Math.max(...completos)} no deck (${completos.join('/')})`);
+  }
   for (const s of lesson.syntaxes) {
     const essencial = visibleSlides(deck, 'essencial', s).length;
-    const completo = visibleSlides(deck, 'completo', s).length;
     if (essencial !== lesson.counts.essencial) problems.push(`${s}: ${essencial} essenciais no deck`);
-    if (completo !== lesson.counts.completo) problems.push(`${s}: ${completo} no completo no deck`);
   }
 
   if (JSON.stringify(deck).includes('—')) problems.push('texto com travessão');
@@ -351,6 +354,21 @@ export function objectProblems(deck: Deck, syntaxes: readonly Syntax[]): string[
             problems.push(`${where}: a planta ${o.className} tem endereço ou valor`);
           }
           if (!o.blueprint && !o.address) problems.push(`${where}: objeto ${o.id} sem endereço`);
+        }
+        // Compartimento trancado só muda por dentro: a sala do topo é um método do próprio objeto.
+        if (i > 0) {
+          const before = pick(sceneAt(steps, i - 1).objects ?? undefined, s) ?? [];
+          const frames = pick(state.stack ?? undefined, s)?.frames ?? [];
+          const self = frames.length > 1 ? frames.at(-1)?.vars?.find((v) => v.name === 'this')?.value : undefined;
+          for (const o of objects) {
+            const old = before.find((b) => b.id === o.id);
+            for (const f of o.fields) {
+              const was = old?.fields.find((x) => x.name === f.name)?.value;
+              if (f.locked && old && was !== undefined && was !== f.value && self !== o.address) {
+                problems.push(`${where}: ${f.name} (privado) de ${o.address} mudou sem um método do objeto na pilha`);
+              }
+            }
+          }
         }
         for (const c of pick(state.chests, s) ?? []) {
           if (!c.points) continue;

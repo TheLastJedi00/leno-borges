@@ -747,7 +747,7 @@ export const deck: Deck = {
       ],
       notes: [
         'Junta tudo: lista, laço, if, método e objeto',
-        'O aluno do meio ficou com a nota inicial, 0: preencher atributo por atributo é trabalhoso (a aula 2 resolve com o construtor)',
+        'O aluno do meio ficou com a nota inicial, 0: preencher atributo por atributo é trabalhoso (a aula Construtor e Encapsulamento resolve)',
         'Desafio: Produto com nome e preco; comDesconto(pct) devolve this.preco - this.preco * pct / 100; testar com preço 50 e 10% (45)',
       ],
     },
@@ -772,7 +772,7 @@ export const deck: Deck = {
       notes: [
         'A variável guarda o endereço do objeto, não o objeto',
         'Abstração foi o primeiro de quatro pilares',
-        'Próxima aula: o construtor (o objeto já nasce pronto) e o encapsulamento (o objeto protege os próprios dados)',
+        'Próxima aula, Construtor e Encapsulamento: o objeto já nasce pronto e protege os próprios dados',
         'Abrir para perguntas',
       ],
     },

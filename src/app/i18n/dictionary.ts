@@ -162,6 +162,8 @@ export interface Dictionary {
       objectBlueprint: string;
       objectAt: string;
       objectMethods: string;
+      /** Compartimento com cadeado (`private`). */
+      objectPrivate: string;
     };
   };
 }
