@@ -426,6 +426,11 @@ export const en: Dictionary = {
           },
         },
       },
+      'programacao-orientada-a-objetos': {
+        title: 'Object-Oriented Programming',
+        description: 'Organizing code into objects: the four pillars, one per lesson.',
+        lessons: {},
+      },
     },
     player: {
       loading: 'Loading lesson…',

@@ -1,5 +1,13 @@
 import type { Deck, SceneStep } from '../kit.data';
-import { branchProblems, jsOutputProblems, nodeFormat, runJs, stackProblems, traceProblems } from './deck-checks';
+import {
+  branchProblems,
+  jsOutputProblems,
+  nodeFormat,
+  objectProblems,
+  runJs,
+  stackProblems,
+  traceProblems,
+} from './deck-checks';
 
 const deck = (output: string, answers: boolean[], goals = ['Entra']): Deck => ({
   slides: [
@@ -198,5 +206,36 @@ describe('stackProblems', () => {
     });
     expect(stackProblems(branch('"Ok"'), ['js'])).toEqual([]);
     expect(stackProblems(branch('"No"'), ['js']).length).toBe(1);
+  });
+});
+
+describe('objectProblems', () => {
+  const scene = (steps: SceneStep[]): Deck => ({
+    slides: [{ id: 'o', kind: 'scene', depth: 'core', title: 't', notes: ['n'], steps }],
+  });
+  const aluno = { id: 'a1', className: 'Aluno', address: '#A1', fields: [{ name: 'nome', value: '"Ana"' }] };
+
+  it('aceita baú que guarda o endereço do objeto da cena', () => {
+    const steps: SceneStep[] = [
+      { objects: [aluno], chests: [{ id: 'a1', label: 'a1', item: '#A1', points: 'a1' }] },
+    ];
+    expect(objectProblems(scene(steps), ['js'])).toEqual([]);
+  });
+
+  it('acusa endereço errado, objeto ausente, endereço repetido e planta com valor', () => {
+    const steps: SceneStep[] = [
+      {
+        objects: [
+          aluno,
+          { ...aluno, id: 'a2' },
+          { id: 'p', className: 'Aluno', blueprint: true, fields: [{ name: 'nome', value: '"x"' }] },
+        ],
+        chests: [
+          { id: 'a1', label: 'a1', item: '#A9', points: 'a1' },
+          { id: 'a3', label: 'a3', item: '#A1', points: 'zz' },
+        ],
+      },
+    ];
+    expect(objectProblems(scene(steps), ['js']).length).toBe(4);
   });
 });

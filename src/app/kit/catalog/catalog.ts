@@ -12,6 +12,7 @@ import {
   type Syntax,
   type TrackId,
   lessonPath,
+  lessonText,
   syntaxNames,
   tracks,
 } from '../kit.data';
@@ -67,6 +68,10 @@ export class Catalog {
     if (!isMode(value)) return;
     this.mode.set(value);
     prefs.saveMode(value);
+  }
+
+  lessonText(track: TrackId, lesson: string) {
+    return lessonText(this.t().kit.tracks, track, lesson);
   }
 
   presentLink(track: TrackId, lesson: Lesson) {

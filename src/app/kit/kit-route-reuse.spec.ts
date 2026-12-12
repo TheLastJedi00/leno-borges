@@ -1,7 +1,7 @@
 import type { ActivatedRouteSnapshot, Route } from '@angular/router';
 import { convertToParamMap } from '@angular/router';
 import { KitRouteReuseStrategy } from './kit-route-reuse';
-import { type Track, nextLesson } from './kit.data';
+import { type Track, lessonNumber, nextLesson } from './kit.data';
 
 function snap(routeConfig: Route | null, params: Record<string, string>): ActivatedRouteSnapshot {
   return { routeConfig, paramMap: convertToParamMap(params) } as ActivatedRouteSnapshot;
@@ -39,24 +39,28 @@ describe('KitRouteReuseStrategy', () => {
 
 describe('nextLesson', () => {
   const load = async () => ({ slides: [] });
+  const lesson = (slug: string) => ({ slug, syntaxes: ['js'], counts: { essencial: 1, completo: 1 }, load });
   const list = [
-    {
-      slug: 'logica-de-programacao',
-      lessons: [
-        { slug: 'variaveis-e-tipos', syntaxes: ['js'], counts: { essencial: 1, completo: 1 }, load },
-        { slug: 'operadores-aritmeticos', syntaxes: ['js'], counts: { essencial: 1, completo: 1 }, load },
-      ],
-    },
+    { slug: 'logica-de-programacao', lessons: [lesson('variaveis-e-tipos'), lesson('funcoes')] },
+    { slug: 'vazia', lessons: [] },
+    { slug: 'programacao-orientada-a-objetos', lessons: [lesson('classes-e-objetos'), lesson('heranca')] },
   ] as unknown as Track[];
 
   it('devolve a aula seguinte da trilha', () => {
-    expect(nextLesson('logica-de-programacao', 'variaveis-e-tipos', list)?.slug).toBe(
-      'operadores-aritmeticos' as never,
-    );
+    const next = nextLesson('logica-de-programacao', 'variaveis-e-tipos', list);
+    expect(next?.lesson.slug).toBe('funcoes' as never);
+    expect(next?.track).toBe(list[0]);
   });
 
-  it('última aula, aula ou trilha desconhecida: sem próxima', () => {
-    expect(nextLesson('logica-de-programacao', 'operadores-aritmeticos', list)).toBeUndefined();
+  it('depois da última aula, a primeira da próxima trilha com aulas', () => {
+    const next = nextLesson('logica-de-programacao', 'funcoes', list);
+    expect(next?.track).toBe(list[2]);
+    expect(next?.lesson.slug).toBe('classes-e-objetos' as never);
+    expect(lessonNumber(next!.track, next!.lesson, list)).toBe('3.1');
+  });
+
+  it('última aula da última trilha, aula ou trilha desconhecida: sem próxima', () => {
+    expect(nextLesson('programacao-orientada-a-objetos', 'heranca', list)).toBeUndefined();
     expect(nextLesson('logica-de-programacao', 'x', list)).toBeUndefined();
     expect(nextLesson('x', 'variaveis-e-tipos', list)).toBeUndefined();
   });

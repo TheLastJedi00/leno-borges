@@ -429,6 +429,11 @@ export const fr: Dictionary = {
           },
         },
       },
+      'programacao-orientada-a-objetos': {
+        title: 'Programmation orientée objet',
+        description: 'Organiser le code en objets : les quatre piliers, un par cours.',
+        lessons: {},
+      },
     },
     player: {
       loading: 'Chargement du cours…',
