@@ -7,18 +7,28 @@ export const NO_MAIN = '// no main';
 /** Declaração de tipo na coluna 0 (`class Aluno {`, `abstract class Forma`, `interface Pagavel`). */
 const TYPE_DECL = /^(public\s+)?((abstract|final)\s+)?(class|interface|record|enum)\s/;
 
+/** Chaves abertas menos fechadas na linha (os trechos dos slides não têm chave dentro de texto). */
+const braces = (line: string) => (line.match(/{/g)?.length ?? 0) - (line.match(/}/g)?.length ?? 0);
+
 /**
- * Separa as declarações de tipo (do `class X {` na coluna 0 até o `}` na coluna 0) do resto
- * (as funções `static` soltas).
+ * Separa as declarações de tipo (do `class X {` na coluna 0 até fechar a última chave, na mesma
+ * linha em `class Forma {}`) do resto (as funções `static` soltas).
  */
 function splitTypes(lines: string[]): { types: string[]; members: string[] } {
   const types: string[] = [];
   const members: string[] = [];
+  let depth = 0;
   let inType = false;
   for (const line of lines) {
     if (!inType && TYPE_DECL.test(line)) inType = true;
     (inType ? types : members).push(line);
-    if (inType && line === '}') inType = false;
+    if (inType) {
+      depth += braces(line);
+      if (depth <= 0) {
+        inType = false;
+        depth = 0;
+      }
+    }
   }
   return { types, members };
 }

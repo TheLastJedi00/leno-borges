@@ -28,7 +28,11 @@ export interface TrackLessons {
     | 'listas'
     | 'lacos-de-repeticao'
     | 'funcoes';
-  'programacao-orientada-a-objetos': 'classes-e-objetos' | 'construtor-e-encapsulamento' | 'heranca';
+  'programacao-orientada-a-objetos': 
+    | 'classes-e-objetos'
+    | 'construtor-e-encapsulamento'
+    | 'heranca'
+    | 'polimorfismo';
 }
 export type TrackId = keyof TrackLessons;
 export type LessonId = TrackLessons[TrackId];
@@ -731,6 +735,12 @@ export const tracks: Track[] = [
         syntaxes: ['js', 'ts', 'java'],
         counts: { essencial: 10, completo: 20 },
         load: () => import('./decks/heranca/deck.pt').then((m) => m.deck),
+      },
+      {
+        slug: 'polimorfismo',
+        syntaxes: ['js', 'ts', 'java'],
+        counts: { essencial: 10, completo: 19 },
+        load: () => import('./decks/polimorfismo/deck.pt').then((m) => m.deck),
       },
     ],
   },

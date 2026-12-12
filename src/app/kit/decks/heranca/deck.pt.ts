@@ -374,7 +374,7 @@ export const deck: Deck = {
       id: 'super-metodo',
       kind: 'scene',
       depth: 'core',
-      title: 'super.metodo(): aproveitar e acrescentar',
+      title: 'super.metodo(): reaproveitar',
       description: 'O apresentar do Aluno chama super.apresentar(): acendem a tampa e o botão da Pessoa por baixo.',
       code: code.superMethod,
       steps: [
@@ -589,7 +589,7 @@ export const deck: Deck = {
       notes: [
         'JS, TS e Java permitem uma mãe só (C++ e Python permitem várias)',
         'Duas mães com o mesmo método: qual versão vale? É o problema do diamante',
-        'Convite: na aula 4, uma classe assume vários papéis com interfaces',
+        'Convite: na aula Polimorfismo, uma classe assume vários papéis com interfaces',
       ],
     },
 
@@ -752,7 +752,7 @@ export const deck: Deck = {
       ],
       notes: [
         'Herança foi o terceiro pilar',
-        'Próxima aula: polimorfismo, um código só que funciona com todas as filhas',
+        'Próxima aula, Polimorfismo: um código só que funciona com todas as filhas',
         'Abrir para perguntas',
       ],
     },

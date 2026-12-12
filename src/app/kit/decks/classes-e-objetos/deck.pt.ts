@@ -200,7 +200,7 @@ export const deck: Deck = {
       id: 'atributos',
       kind: 'scene',
       depth: 'core',
-      title: 'Atributos: o ponto abre o compartimento',
+      title: 'O ponto abre o compartimento',
       description: 'O objeto #A1 recebe nome "Ana" e nota 8; ler a1.nome mostra Ana.',
       code: code.attributes,
       steps: [

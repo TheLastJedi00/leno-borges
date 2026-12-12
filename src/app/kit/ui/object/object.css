@@ -181,12 +181,15 @@
 
 /* Placas de contrato (interfaces): o nome e os botões que exigem */
 .contracts {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .contract {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   gap: 8px;
