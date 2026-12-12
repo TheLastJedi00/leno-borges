@@ -451,6 +451,12 @@ export const fr: Dictionary = {
               'Comment écrire une seule fois ce que plusieurs classes ont en commun, expliqué avec le plan de la classe fille monté sur celui de la classe mère.',
             duration: '10 min à 3 h',
           },
+          polimorfismo: {
+            title: 'Polymorphisme',
+            summary:
+              'Comment le même appel donne des réponses différentes selon l’objet, expliqué avec la boucle qui appuie sur le même bouton dans chaque tiroir.',
+            duration: '10 min à 3 h',
+          },
         },
       },
     },
@@ -526,6 +532,8 @@ export const fr: Dictionary = {
       objectPrivate: 'privé',
       objectInherited: 'hérité de',
       objectOverridden: 'redéfini dans',
+      objectAbstract: 'abstraite',
+      objectContract: 'signe le contrat',
       objectMethods: 'méthodes',
     },
   },

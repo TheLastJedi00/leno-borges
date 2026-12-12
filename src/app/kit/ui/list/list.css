@@ -68,6 +68,32 @@
   white-space: nowrap;
 }
 
+/* Gaveta com objeto: o nome da classe e o botão do método, aceso quando o laço o aperta */
+.value.is-class {
+  font: 700 18px/28px var(--font-mono);
+  color: var(--color-paper);
+}
+
+.mini-method {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  font: 600 15px/22px var(--font-mono);
+  color: var(--color-muted);
+  font-variant-ligatures: none;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.mini-method.is-active {
+  background: var(--color-accent-deep);
+  color: white;
+}
+
 /* Índice embaixo, fora do gaveteiro */
 .index {
   position: absolute;
@@ -127,7 +153,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cabinet,
   .drawer,
-  .index {
+  .index,
+  .mini-method {
     transition: none;
   }
 

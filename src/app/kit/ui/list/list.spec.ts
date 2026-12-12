@@ -78,3 +78,22 @@ describe('List (componente)', () => {
     expect(el.querySelectorAll('.bolt').length).toBe(4);
   });
 });
+
+describe('gaveta com objeto', () => {
+  it('mostra a classe e o botão do método, aceso quando o laço o aperta', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    const fixture = TestBed.createComponent(List);
+    fixture.componentRef.setInput('state', {
+      name: 'formas',
+      items: [
+        { id: 'c', value: 'Circulo', object: { method: 'area', active: true } },
+        { id: 'r', value: 'Retangulo', object: { method: 'area' } },
+      ],
+    });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.value.is-class').length).toBe(2);
+    expect(el.querySelectorAll('.mini-method.is-active').length).toBe(1);
+    expect(el.querySelector('.mini-method')!.textContent).toBe('area()');
+  });
+});

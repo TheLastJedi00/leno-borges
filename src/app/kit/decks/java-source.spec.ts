@@ -65,3 +65,13 @@ describe('saída do Java sem o hash', () => {
     expect(withoutHash('Aluno@1b6d3586')).not.toBe(withoutHash('Professor@1b6d3586'));
   });
 });
+
+describe('javaSource com classe de uma linha', () => {
+  it('classe de uma linha fica no arquivo e o static seguinte dentro da Main', () => {
+    const src = javaSource(
+      ['class Forma {}', 'static void imprimir(Forma f) {', '  System.out.println("Forma");', '}', '// no main', 'imprimir(new Forma());'].join('\n'),
+    );
+    expect(src.indexOf('class Forma {}')).toBeLessThan(src.indexOf('public class Main'));
+    expect(src.indexOf('static void imprimir')).toBeGreaterThan(src.indexOf('public class Main'));
+  });
+});

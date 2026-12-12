@@ -175,14 +175,15 @@ export function branchProblems(deck: Deck): string[] {
   const problems: string[] = [];
   for (const slide of deck.slides) {
     if (slide.kind !== 'branch') continue;
-    const code = plainCode(pick(slide.code, 'js') ?? '');
+    const markup = pick(slide.code, 'js') ?? '';
     const flow = pick(slide.flow, 'js');
     const sorter = pick(slide.sorter, 'js');
     const list = pick(slide.list, 'js');
     const loop = pick(slide.loop, 'js');
     for (const choice of slide.choices) {
       const expected = pick(choice.output, 'js') ?? '';
-      const actual = runJs(codeWithValue(code, choice.value));
+      // O valor pode ter marcação (`{k:new} {t:Circulo}()`): troca o `@@` antes de tirar a marcação.
+      const actual = runJs(plainCode(codeWithValue(markup, choice.value)));
       if (actual !== expected) {
         problems.push(`${slide.id}, valor ${choice.value}: imprime ${JSON.stringify(actual)}, o slide mostra ${JSON.stringify(expected)}`);
       }
@@ -362,6 +363,17 @@ export function objectProblems(deck: Deck, syntaxes: readonly Syntax[]): string[
               problems.push(`${where}: ${item.name} herdado de ${item.inherited}, que não é mãe de ${o.className}`);
             }
           }
+          // Contrato assinado: o objeto tem cada botão exigido (salvo quando o slide mostra o erro).
+          for (const c of o.contracts ?? []) {
+            for (const name of c.methods) {
+              const m = o.methods?.find((x) => x.name === name);
+              if (!m && !o.error) problems.push(`${where}: ${o.className} assina ${c.name} sem ${name}`);
+              if (m?.abstract && !m.error && !o.blueprint && !o.error) {
+                problems.push(`${where}: ${o.className} é objeto e tem ${name} abstrato`);
+              }
+            }
+          }
+          if (o.abstract && !o.blueprint) problems.push(`${where}: ${o.className} é abstrata e virou objeto`);
           for (const m of o.methods ?? []) {
             if (m.overridden && !m.inherited) {
               problems.push(`${where}: ${m.name} sobrescrito sem dizer de qual mãe veio`);

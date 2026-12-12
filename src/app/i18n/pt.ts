@@ -448,6 +448,12 @@ export const pt: Dictionary = {
               'Como escrever uma vez o que várias classes têm em comum, explicado com a planta da filha montada sobre a da mãe.',
             duration: '10 min a 3 h',
           },
+          polimorfismo: {
+            title: 'Polimorfismo',
+            summary:
+              'Como a mesma chamada dá respostas diferentes conforme o objeto, explicado com o laço que aperta o mesmo botão em cada gaveta.',
+            duration: '10 min a 3 h',
+          },
         },
       },
     },
@@ -523,6 +529,8 @@ export const pt: Dictionary = {
       objectPrivate: 'privado',
       objectInherited: 'herdado de',
       objectOverridden: 'sobrescrito em',
+      objectAbstract: 'abstrata',
+      objectContract: 'assina o contrato',
       objectMethods: 'métodos',
     },
   },

@@ -28,7 +28,11 @@ export interface TrackLessons {
     | 'listas'
     | 'lacos-de-repeticao'
     | 'funcoes';
-  'programacao-orientada-a-objetos': 'classes-e-objetos' | 'construtor-e-encapsulamento' | 'heranca';
+  'programacao-orientada-a-objetos': 
+    | 'classes-e-objetos'
+    | 'construtor-e-encapsulamento'
+    | 'heranca'
+    | 'polimorfismo';
 }
 export type TrackId = keyof TrackLessons;
 export type LessonId = TrackLessons[TrackId];
@@ -235,6 +239,11 @@ export function sorterRoute(state: SorterState): { landed: number | null; ran: n
 export interface ListItem {
   id: string;
   value: string;
+  /**
+   * Gaveta com um objeto: `value` é o nome da classe, e a gaveta mostra o botão do método, aceso
+   * quando o laço o aperta.
+   */
+  object?: { method: string; active?: boolean };
 }
 
 /**
@@ -322,6 +331,16 @@ export interface ObjectMethod {
   inherited?: string;
   /** Sobrescrito: o botão herdado ganha a tampa da filha (`className` do objeto). */
   overridden?: boolean;
+  /** Abstrato: só o contorno, sem tampa (a filha precisa pôr a dela). Com `error`, vazio e vermelho. */
+  abstract?: boolean;
+  /** A filha não implementou o método exigido (vermelho). */
+  error?: boolean;
+}
+
+/** Contrato (interface) que o objeto assina: a placa ao lado com os botões que exige. */
+export interface ObjectContract {
+  name: string;
+  methods: string[];
 }
 
 /**
@@ -338,6 +357,10 @@ export interface ObjectState {
   blueprint?: boolean;
   /** Classes mães, da mais antiga (embaixo) para a mais nova: uma faixa cada, sob a da classe. */
   parent?: string | string[];
+  /** Classe abstrata: a planta tem o selo e não constrói objeto (com `error`, o `new` foi recusado). */
+  abstract?: boolean;
+  /** Contratos (interfaces) que a classe assina: placas ao lado do objeto. */
+  contracts?: ObjectContract[];
   fields: ObjectField[];
   methods?: ObjectMethod[];
   focus?: boolean;
@@ -712,6 +735,12 @@ export const tracks: Track[] = [
         syntaxes: ['js', 'ts', 'java'],
         counts: { essencial: 10, completo: 20 },
         load: () => import('./decks/heranca/deck.pt').then((m) => m.deck),
+      },
+      {
+        slug: 'polimorfismo',
+        syntaxes: ['js', 'ts', 'java'],
+        counts: { essencial: 10, completo: 19 },
+        load: () => import('./decks/polimorfismo/deck.pt').then((m) => m.deck),
       },
     ],
   },

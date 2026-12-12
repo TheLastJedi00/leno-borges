@@ -19,6 +19,12 @@ const PAD = 18;
 const MIN_W = 220;
 /** Faixa de uma classe mãe: rótulo, vão e borda. */
 const BAND_H = 44;
+/** Placa de contrato (interface): letra de 16px, cabeçalho, linha de botão, vãos. */
+const PLATE_CHAR = 9.6;
+const PLATE_PAD = 14;
+const PLATE_HEAD = 40;
+const PLATE_ROW = 38;
+const PLATE_GAP = 14;
 /** Vão entre objetos lado a lado. */
 export const OBJECT_GAP = 32;
 
@@ -29,6 +35,20 @@ function cellText(f: ObjectField, syntax: Syntax): string {
 
 /** Tamanho de um objeto no palco (para a escala fixa do slide). */
 export function objectSize(o: ObjectState, syntax: Syntax): { width: number; height: number } {
+  const body = objectBodySize(o, syntax);
+  const plates = (o.contracts ?? []).map((c) => ({
+    width: Math.max(c.name.length + 10, ...c.methods.map((m) => m.length + 4)) * PLATE_CHAR + 2 * PLATE_PAD,
+    height: PLATE_HEAD + c.methods.length * PLATE_ROW + PLATE_PAD,
+  }));
+  if (!plates.length) return body;
+  return {
+    width: body.width + PLATE_GAP + Math.max(...plates.map((p) => p.width)),
+    height: Math.max(body.height, plates.reduce((h, p) => h + p.height + PLATE_GAP, -PLATE_GAP)),
+  };
+}
+
+/** Tamanho do corpo do objeto, sem as placas de contrato. */
+export function objectBodySize(o: ObjectState, syntax: Syntax): { width: number; height: number } {
   const head = (o.className.length + (o.address?.length ?? 0) + 2) * CHAR + 2 * PAD + 24;
   const row = Math.max(
     0,
@@ -45,7 +65,7 @@ export function objectSize(o: ObjectState, syntax: Syntax): { width: number; hei
     0,
   );
   return {
-    width: Math.max(MIN_W, head, row + 2 * PAD + inner, buttons + 2 * PAD + inner),
+    width: Math.max(MIN_W, head + (o.abstract ? 9 * CHAR : 0), row + 2 * PAD + inner, buttons + 2 * PAD + inner),
     height: HEAD_H + height + PAD,
   };
 }
@@ -92,10 +112,10 @@ export function objectsSize(list: ObjectState[], syntax: Syntax): { width: numbe
   host: { class: 'inline-block' },
   template: `
     @let o = state();
+    <div class="wrap" role="img" [attr.aria-label]="description()">
     <div
       class="object"
-      role="img"
-      [attr.aria-label]="description()"
+      [class.is-abstract]="o.abstract"
       [class.is-blueprint]="o.blueprint"
       [class.is-focus]="o.focus"
       [class.is-error]="o.error"
@@ -104,6 +124,9 @@ export function objectsSize(list: ObjectState[], syntax: Syntax): { width: numbe
     >
       <div class="head" aria-hidden="true">
         <span class="class-name">{{ o.className }}</span>
+        @if (o.abstract) {
+          <span class="seal">{{ abstractLabel() }}</span>
+        }
         @if (o.address) {
           <span class="address">{{ o.address }}</span>
         }
@@ -153,6 +176,8 @@ export function objectsSize(list: ObjectState[], syntax: Syntax): { width: numbe
                 <span
                   class="method"
                   [class.is-overridden]="m.overridden"
+                  [class.is-abstract]="m.abstract"
+                  [class.is-error]="m.error"
                   [class.is-active]="lit(m, 'own')"
                   [class.is-super]="lit(m, 'super')"
                   >{{ m.name }}()</span
@@ -163,6 +188,19 @@ export function objectsSize(list: ObjectState[], syntax: Syntax): { width: numbe
         </div>
       }
     </div>
+    @if (o.contracts?.length) {
+      <div class="contracts" aria-hidden="true">
+        @for (c of o.contracts; track c.name) {
+          <div class="contract">
+            <span class="contract-name">{{ c.name }}</span>
+            @for (m of c.methods; track m) {
+              <span class="contract-method" [class.is-missing]="missing(m)">{{ m }}()</span>
+            }
+          </div>
+        }
+      </div>
+    }
+    </div>
   `,
 })
 export class KitObject {
@@ -170,8 +208,16 @@ export class KitObject {
   syntax = input.required<Syntax>();
   private readonly t = inject(I18n).t;
 
-  readonly width = computed(() => objectSize(this.state(), this.syntax()).width);
+  /** Largura do corpo (sem as placas, que ficam ao lado). */
+  readonly width = computed(() => objectBodySize(this.state(), this.syntax()).width);
   readonly bands = computed(() => objectBands(this.state()));
+  readonly abstractLabel = computed(() => this.t().kit.exercise.objectAbstract);
+
+  /** Botão exigido pelo contrato que o objeto não tem, ou que ficou vazio (`error`). */
+  missing(name: string): boolean {
+    const m = this.state().methods?.find((x) => x.name === name);
+    return !m || !!m.error;
+  }
 
   /**
    * Botão aceso: `true` acende o botão; no sobrescrito, `own` a tampa, `super` o botão da mãe
@@ -193,8 +239,9 @@ export class KitObject {
     const o = this.state();
     const kind = o.blueprint ? ex.objectBlueprint : ex.objectLabel;
     const at = o.address ? ` ${ex.objectAt} ${o.address}` : '';
-    const notes = (item: { locked?: boolean; inherited?: string; overridden?: boolean }) =>
+    const notes = (item: { locked?: boolean; inherited?: string; overridden?: boolean; abstract?: boolean }) =>
       [
+        item.abstract ? ex.objectAbstract : '',
         item.locked ? ex.objectPrivate : '',
         item.inherited ? `${ex.objectInherited} ${item.inherited}` : '',
         item.overridden ? `${ex.objectOverridden} ${o.className}` : '',
@@ -208,6 +255,8 @@ export class KitObject {
     const methods = o.methods?.length
       ? `; ${ex.objectMethods}: ${o.methods.map((m) => `${m.name}${notes(m)}`).join(', ')}`
       : '';
-    return `${kind} ${o.className}${at}: ${fields}${methods}`;
+    const contracts = (o.contracts ?? []).map((c) => `; ${ex.objectContract} ${c.name}`).join('');
+    const abstract = o.abstract ? ` (${ex.objectAbstract})` : '';
+    return `${kind} ${o.className}${abstract}${at}: ${fields}${methods}${contracts}`;
   });
 }

@@ -448,6 +448,12 @@ export const en: Dictionary = {
               'How to write once what several classes share, explained with the child’s blueprint built on top of the parent’s.',
             duration: '10 min to 3 h',
           },
+          polimorfismo: {
+            title: 'Polymorphism',
+            summary:
+              'How the same call gives different answers depending on the object, explained with a loop pressing the same button in every drawer.',
+            duration: '10 min to 3 h',
+          },
         },
       },
     },
@@ -523,6 +529,8 @@ export const en: Dictionary = {
       objectPrivate: 'private',
       objectInherited: 'inherited from',
       objectOverridden: 'overridden in',
+      objectAbstract: 'abstract',
+      objectContract: 'signs the contract',
       objectMethods: 'methods',
     },
   },
