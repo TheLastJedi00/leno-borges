@@ -352,6 +352,21 @@ export function objectProblems(deck: Deck, syntaxes: readonly Syntax[]): string[
           }
           if (!o.blueprint && !o.address) problems.push(`${where}: objeto ${o.id} sem endereço`);
         }
+        // Compartimento trancado só muda por dentro: a sala do topo é um método do próprio objeto.
+        if (i > 0) {
+          const before = pick(sceneAt(steps, i - 1).objects ?? undefined, s) ?? [];
+          const frames = pick(state.stack ?? undefined, s)?.frames ?? [];
+          const self = frames.length > 1 ? frames.at(-1)?.vars?.find((v) => v.name === 'this')?.value : undefined;
+          for (const o of objects) {
+            const old = before.find((b) => b.id === o.id);
+            for (const f of o.fields) {
+              const was = old?.fields.find((x) => x.name === f.name)?.value;
+              if (f.locked && old && was !== undefined && was !== f.value && self !== o.address) {
+                problems.push(`${where}: ${f.name} (privado) de ${o.address} mudou sem um método do objeto na pilha`);
+              }
+            }
+          }
+        }
         for (const c of pick(state.chests, s) ?? []) {
           if (!c.points) continue;
           const target = objects.find((o) => o.id === c.points);

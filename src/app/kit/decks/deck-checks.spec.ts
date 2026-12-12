@@ -239,3 +239,27 @@ describe('objectProblems', () => {
     expect(objectProblems(scene(steps), ['js']).length).toBe(4);
   });
 });
+
+describe('objectProblems com cadeado', () => {
+  const scene = (steps: SceneStep[]): Deck => ({
+    slides: [{ id: 'c', kind: 'scene', depth: 'core', title: 't', notes: ['n'], steps }],
+  });
+  const conta = (saldo: string) => ({
+    id: '#C1',
+    className: 'Conta',
+    address: '#C1',
+    fields: [{ name: 'saldo', value: saldo, locked: true }],
+  });
+  const frames = (self?: string) => ({
+    frames: [{}, ...(self ? [{ name: 'depositar', vars: [{ name: 'this', value: self }] }] : [])],
+  });
+
+  it('aceita o privado mudando com um método do objeto no topo da pilha', () => {
+    expect(objectProblems(scene([{ objects: [conta('100')] }, { objects: [conta('150')], stack: frames('#C1') }]), ['js'])).toEqual([]);
+  });
+
+  it('acusa o privado mudando de fora (sem sala ou com o this de outro objeto)', () => {
+    expect(objectProblems(scene([{ objects: [conta('100')] }, { objects: [conta('-500')] }]), ['js']).length).toBe(1);
+    expect(objectProblems(scene([{ objects: [conta('100')] }, { objects: [conta('0')], stack: frames('#C2') }]), ['js']).length).toBe(1);
+  });
+});
