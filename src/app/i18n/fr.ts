@@ -511,6 +511,7 @@ export const fr: Dictionary = {
       objectLabel: 'objet',
       objectBlueprint: 'plan de la classe',
       objectAt: 'à',
+      objectPrivate: 'privé',
       objectMethods: 'méthodes',
     },
   },
