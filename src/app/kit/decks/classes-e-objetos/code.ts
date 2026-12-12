@@ -79,6 +79,10 @@ const approved = (s: Syntax, test = '{k:this}.{n:nota} >= {v:7}') => [
 /** `class Aluno { ... }` com os atributos e métodos dados. */
 const aluno = (s: Syntax, members: string[]) => ['{k:class} {t:Aluno} {', ...members, '}'];
 
+/** Aluno com nota e `aprovado()` numa linha só (4 linhas), para trechos compridos. */
+const SHORT_APPROVED = (s: Syntax) =>
+  aluno(s, [NOTA(s), `${method(s, 'aprovado', [], BOOL)} {k:return} {k:this}.{n:nota} >= {v:7}; }`]);
+
 /** A classe do slide 4 e 5 (4 linhas): nome e nota. */
 const PLAIN = (s: Syntax) => aluno(s, [NOME(s), NOTA(s)]);
 /** Aluno com nota e `aprovado()` (6 linhas). */
@@ -125,7 +129,7 @@ export const code = {
   ]),
   /** Slide 8: copiar o valor de um atributo (exercício de prever). */
   copyValue: bySyntax((s) => [
-    ...PLAIN(s),
+    ...aluno(s, [NOTA(s)]),
     ...noMain(s),
     create(s, 'a1', 'Aluno'),
     create(s, 'a2', 'Aluno'),
@@ -144,7 +148,7 @@ export const code = {
   ]),
   /** Slide 10: o mesmo método em dois objetos (`this`). */
   thisObject: bySyntax((s) => [
-    ...WITH_APPROVED(s),
+    ...SHORT_APPROVED(s),
     ...noMain(s),
     `${create(s, 'a1', 'Aluno')} {n:a1}.{n:nota} = {v:8};`,
     `${create(s, 'a2', 'Aluno')} {n:a2}.{n:nota} = {v:6};`,
@@ -201,7 +205,7 @@ export const code = {
   ]),
   /** Slide 21: a turma numa lista e o laço da aula 8. */
   classroom: bySyntax((s) => [
-    ...WITH_APPROVED(s),
+    ...SHORT_APPROVED(s),
     ...noMain(s),
     s === 'java'
       ? '{t:List}<{t:Aluno}> {n:turma} = {t:List}.{f:of}({k:new} {t:Aluno}(), {k:new} {t:Aluno}(), {k:new} {t:Aluno}());'
@@ -221,7 +225,7 @@ export const code = {
 export const only = {
   /** Slide 16 (Java): chamar o método pela classe, sem objeto (`@@` é `{t:Aluno}` ou `{n:a1}`). */
   noStatic: [
-    ...WITH_APPROVED('java'),
+    ...SHORT_APPROVED('java'),
     '{c:// no main}',
     create('java', 'a1', 'Aluno'),
     '{n:a1}.{n:nota} = {v:8};',
