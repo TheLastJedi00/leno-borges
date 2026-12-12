@@ -28,7 +28,7 @@ export interface TrackLessons {
     | 'listas'
     | 'lacos-de-repeticao'
     | 'funcoes';
-  'programacao-orientada-a-objetos': 'classes-e-objetos' | 'construtor-e-encapsulamento';
+  'programacao-orientada-a-objetos': 'classes-e-objetos' | 'construtor-e-encapsulamento' | 'heranca';
 }
 export type TrackId = keyof TrackLessons;
 export type LessonId = TrackLessons[TrackId];
@@ -706,6 +706,12 @@ export const tracks: Track[] = [
         syntaxes: ['js', 'ts', 'java'],
         counts: { essencial: 10, completo: 20 },
         load: () => import('./decks/construtor-e-encapsulamento/deck.pt').then((m) => m.deck),
+      },
+      {
+        slug: 'heranca',
+        syntaxes: ['js', 'ts', 'java'],
+        counts: { essencial: 10, completo: 20 },
+        load: () => import('./decks/heranca/deck.pt').then((m) => m.deck),
       },
     ],
   },

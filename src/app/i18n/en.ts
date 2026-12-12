@@ -442,6 +442,12 @@ export const en: Dictionary = {
               'How an object is born ready and protects its own data, explained with a locked compartment that only opens from the inside.',
             duration: '10 min to 3 h',
           },
+          heranca: {
+            title: 'Inheritance',
+            summary:
+              'How to write once what several classes share, explained with the child’s blueprint built on top of the parent’s.',
+            duration: '10 min to 3 h',
+          },
         },
       },
     },
