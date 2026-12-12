@@ -35,6 +35,20 @@ function cellText(f: ObjectField, syntax: Syntax): string {
 
 /** Tamanho de um objeto no palco (para a escala fixa do slide). */
 export function objectSize(o: ObjectState, syntax: Syntax): { width: number; height: number } {
+  const body = objectBodySize(o, syntax);
+  const plates = (o.contracts ?? []).map((c) => ({
+    width: Math.max(c.name.length + 10, ...c.methods.map((m) => m.length + 4)) * PLATE_CHAR + 2 * PLATE_PAD,
+    height: PLATE_HEAD + c.methods.length * PLATE_ROW + PLATE_PAD,
+  }));
+  if (!plates.length) return body;
+  return {
+    width: body.width + PLATE_GAP + Math.max(...plates.map((p) => p.width)),
+    height: Math.max(body.height, plates.reduce((h, p) => h + p.height + PLATE_GAP, -PLATE_GAP)),
+  };
+}
+
+/** Tamanho do corpo do objeto, sem as placas de contrato. */
+export function objectBodySize(o: ObjectState, syntax: Syntax): { width: number; height: number } {
   const head = (o.className.length + (o.address?.length ?? 0) + 2) * CHAR + 2 * PAD + 24;
   const row = Math.max(
     0,
@@ -50,18 +64,9 @@ export function objectSize(o: ObjectState, syntax: Syntax): { width: number; hei
     (h, b, i) => h + b.fields.length * ROW_H + (b.methods.length ? BUTTONS_H : 0) + (i ? BAND_H : 0),
     0,
   );
-  const body = {
+  return {
     width: Math.max(MIN_W, head + (o.abstract ? 9 * CHAR : 0), row + 2 * PAD + inner, buttons + 2 * PAD + inner),
     height: HEAD_H + height + PAD,
-  };
-  const plates = (o.contracts ?? []).map((c) => ({
-    width: Math.max(c.name.length + 10, ...c.methods.map((m) => m.length + 4)) * PLATE_CHAR + 2 * PLATE_PAD,
-    height: PLATE_HEAD + c.methods.length * PLATE_ROW + PLATE_PAD,
-  }));
-  if (!plates.length) return body;
-  return {
-    width: body.width + PLATE_GAP + Math.max(...plates.map((p) => p.width)),
-    height: Math.max(body.height, plates.reduce((h, p) => h + p.height + PLATE_GAP, -PLATE_GAP)),
   };
 }
 
@@ -203,7 +208,8 @@ export class KitObject {
   syntax = input.required<Syntax>();
   private readonly t = inject(I18n).t;
 
-  readonly width = computed(() => objectSize(this.state(), this.syntax()).width);
+  /** Largura do corpo (sem as placas, que ficam ao lado). */
+  readonly width = computed(() => objectBodySize(this.state(), this.syntax()).width);
   readonly bands = computed(() => objectBands(this.state()));
   readonly abstractLabel = computed(() => this.t().kit.exercise.objectAbstract);
 
