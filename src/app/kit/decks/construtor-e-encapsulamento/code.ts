@@ -84,7 +84,17 @@ export const code = {
     printAluno(s),
   ]),
   /** Slide 6: faltou um argumento. */
-  missingArg: bySyntax((s) => [...alunoCtor(s), ...noMain(s), create(s, 'a1', 'Aluno', '{v:"Ana"}'), printAluno(s)]),
+  missingArg: bySyntax((s) => [
+    '{k:class} {t:Aluno} {',
+    `${declare(s, 'nome', TEXT)} ${declare(s, 'nota', NUM).trim()}`,
+    ctor(s, 'Aluno', NOME_NOTA),
+    '    {k:this}.{n:nome} = {n:nome}; {k:this}.{n:nota} = {n:nota};',
+    '  }',
+    '}',
+    ...noMain(s),
+    create(s, 'a1', 'Aluno', '{v:"Ana"}'),
+    printAluno(s),
+  ]),
   /** Slide 8: o saldo público, mudado de fora. */
   publicBalance: bySyntax((s) => [
     '{k:class} {t:Conta} {',
@@ -199,12 +209,8 @@ export const code = {
     '{k:class} {t:Conta} {',
     priv(s, 'saldo', NUM, '100'),
     method(s, 'sacar', [['valor', NUM]], VOID),
-    `    {k:if} ({n:valor} > ${self(s, 'saldo')}) {`,
-    `      ${print(s, '{v:"Saldo insuficiente"}')}`,
-    '    } {k:else} {',
-    `      ${self(s, 'saldo')} -= {n:valor};`,
-    `      ${print(s, `{v:"Saldo: "} + ${self(s, 'saldo')}`)}`,
-    '    }',
+    `    {k:if} ({n:valor} <= ${self(s, 'saldo')}) ${self(s, 'saldo')} -= {n:valor};`,
+    `    ${print(s, self(s, 'saldo'))}`,
     '  }',
     '}',
     ...noMain(s),

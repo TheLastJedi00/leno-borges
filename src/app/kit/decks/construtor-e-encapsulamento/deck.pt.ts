@@ -217,7 +217,7 @@ export const deck: Deck = {
       steps: [
         {
           caption: 'new Aluno("Ana"): só o nome, sem a nota.',
-          activeLine: M(9),
+          activeLine: M(7),
         },
         {
           caption: {
@@ -225,7 +225,7 @@ export const deck: Deck = {
             ts: 'O TypeScript recusa: o construtor pede dois argumentos.',
             java: 'O Java não compila: não existe construtor que receba só um texto.',
           },
-          activeLine: M(9),
+          activeLine: M(7),
           output: { js: 'Ana undefined', ts: TS_ARGS, java: JAVA_ARGS },
           outputTone: { js: 'ok', ts: 'error', java: 'error' },
         },
@@ -616,19 +616,20 @@ export const deck: Deck = {
       depth: 'extra',
       tag: 'Exercício',
       title: 'Tente sacar',
-      lead: 'A conta começa com 100. Troque o valor do saque e veja o que a conta deixa.',
+      lead: 'A conta começa com 100. Troque o valor do saque e veja o saldo que sobra.',
       variable: 'valor',
       code: code.withdraw,
       objects: [conta('100')],
       choices: [
-        { value: '30', output: 'Saldo: 70', fields: { saldo: '70' } },
-        { value: '100', output: 'Saldo: 0', fields: { saldo: '0' } },
-        { value: '150', output: 'Saldo insuficiente' },
+        { value: '30', output: '70', fields: { saldo: '70' } },
+        { value: '100', output: '0', fields: { saldo: '0' } },
+        { value: '150', output: '100' },
       ],
-      goals: ['Saldo insuficiente', 'Saldo: 0', 'Saldo: 70'],
+      goals: ['100', '0', '70'],
       notes: [
         'A regra está dentro de sacar: nenhum valor deixa o saldo negativo',
-        'Com 100, sobra 0: 100 > 100 é false (aula 3)',
+        'Meta 100: o saque maior que o saldo é recusado e o saldo fica como estava',
+        'Com 100, sobra 0: 100 <= 100 é true (aula 3)',
         'Pergunta: o que mudaria para cobrar uma tarifa de 2 por saque?',
       ],
     },
