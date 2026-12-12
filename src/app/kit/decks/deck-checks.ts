@@ -51,11 +51,14 @@ export function deckProblems(deck: Deck, lesson: Lesson): string[] {
     }
   }
 
+  // O Completo pode variar por sintaxe (slides exclusivos): o catálogo mostra o da sintaxe que vê mais.
+  const completos = lesson.syntaxes.map((s) => visibleSlides(deck, 'completo', s).length);
+  if (Math.max(...completos) !== lesson.counts.completo) {
+    problems.push(`completo: até ${Math.max(...completos)} no deck (${completos.join('/')})`);
+  }
   for (const s of lesson.syntaxes) {
     const essencial = visibleSlides(deck, 'essencial', s).length;
-    const completo = visibleSlides(deck, 'completo', s).length;
     if (essencial !== lesson.counts.essencial) problems.push(`${s}: ${essencial} essenciais no deck`);
-    if (completo !== lesson.counts.completo) problems.push(`${s}: ${completo} no completo no deck`);
   }
 
   if (JSON.stringify(deck).includes('—')) problems.push('texto com travessão');

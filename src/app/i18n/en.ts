@@ -436,6 +436,12 @@ export const en: Dictionary = {
               'How to bring a thing’s data and behaviour together in one object, explained with a chest blueprint and the chests built from it.',
             duration: '10 min to 3 h',
           },
+          'construtor-e-encapsulamento': {
+            title: 'Constructor and Encapsulation',
+            summary:
+              'How an object is born ready and protects its own data, explained with a locked compartment that only opens from the inside.',
+            duration: '10 min to 3 h',
+          },
         },
       },
     },

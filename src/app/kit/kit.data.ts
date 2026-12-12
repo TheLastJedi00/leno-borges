@@ -28,7 +28,7 @@ export interface TrackLessons {
     | 'listas'
     | 'lacos-de-repeticao'
     | 'funcoes';
-  'programacao-orientada-a-objetos': 'classes-e-objetos';
+  'programacao-orientada-a-objetos': 'classes-e-objetos' | 'construtor-e-encapsulamento';
 }
 export type TrackId = keyof TrackLessons;
 export type LessonId = TrackLessons[TrackId];
@@ -56,7 +56,7 @@ export function lessonText(texts: TrackTexts, track: string, lesson: string): Le
 export interface Lesson {
   slug: LessonId;
   syntaxes: Syntax[];
-  /** Quantidade de slides por roteiro, mostrada no catálogo (um teste confere com o deck). */
+  /** Quantidade de slides por roteiro, mostrada no catálogo (um teste confere com o deck; no Completo, o da sintaxe que vê mais). */
   counts: { essencial: number; completo: number };
   /** Carrega o deck sob demanda (um chunk por aula). */
   load: () => Promise<Deck>;
@@ -684,6 +684,12 @@ export const tracks: Track[] = [
         syntaxes: ['js', 'ts', 'java'],
         counts: { essencial: 10, completo: 21 },
         load: () => import('./decks/classes-e-objetos/deck.pt').then((m) => m.deck),
+      },
+      {
+        slug: 'construtor-e-encapsulamento',
+        syntaxes: ['js', 'ts', 'java'],
+        counts: { essencial: 10, completo: 20 },
+        load: () => import('./decks/construtor-e-encapsulamento/deck.pt').then((m) => m.deck),
       },
     ],
   },
