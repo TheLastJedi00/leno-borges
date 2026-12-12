@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../../../i18n/i18n';
-import { type ObjectField, type ObjectState, type Syntax, pick } from '../../kit.data';
+import {
+  type ObjectField,
+  type ObjectMethod,
+  type ObjectState,
+  type Syntax,
+  parentsOf,
+  pick,
+} from '../../kit.data';
 
 /** Largura de um caractere da JetBrains Mono a 22px (0,6 em). */
 const CHAR = 13.2;
@@ -10,6 +17,8 @@ const ROW_H = 46;
 const BUTTONS_H = 52;
 const PAD = 18;
 const MIN_W = 220;
+/** Faixa de uma classe mãe: rótulo, vão e borda. */
+const BAND_H = 44;
 /** Vão entre objetos lado a lado. */
 export const OBJECT_GAP = 32;
 
@@ -25,11 +34,41 @@ export function objectSize(o: ObjectState, syntax: Syntax): { width: number; hei
     0,
     ...o.fields.map((f) => (f.name.length + cellText(f, syntax).length) * CHAR + 56 + (f.locked ? 26 : 0)),
   );
-  const buttons = (o.methods ?? []).reduce((sum, m) => sum + (m.name.length + 2) * CHAR + 40, 0);
+  const bands = objectBands(o);
+  const buttons = Math.max(
+    0,
+    ...bands.map((b) => b.methods.reduce((sum, m) => sum + (m.name.length + 2) * CHAR + 40, 0)),
+  );
+  const inner = bands.length > 1 ? 2 * PAD : 0;
+  const height = bands.reduce(
+    (h, b, i) => h + b.fields.length * ROW_H + (b.methods.length ? BUTTONS_H : 0) + (i ? BAND_H : 0),
+    0,
+  );
   return {
-    width: Math.max(MIN_W, head, row + 2 * PAD, buttons + 2 * PAD),
-    height: HEAD_H + o.fields.length * ROW_H + (o.methods?.length ? BUTTONS_H : 0) + PAD,
+    width: Math.max(MIN_W, head, row + 2 * PAD + inner, buttons + 2 * PAD + inner),
+    height: HEAD_H + height + PAD,
   };
+}
+
+/** Faixa do objeto: a da própria classe (`from` vazio) e uma por classe mãe, da mais nova à mais antiga. */
+export interface ObjectBand {
+  from?: string;
+  fields: ObjectField[];
+  methods: ObjectMethod[];
+}
+
+export function objectBands(o: ObjectState): ObjectBand[] {
+  const methods = o.methods ?? [];
+  const own: ObjectBand = {
+    fields: o.fields.filter((f) => !f.inherited),
+    methods: methods.filter((m) => !m.inherited),
+  };
+  const parents = [...parentsOf(o)].reverse().map((from) => ({
+    from,
+    fields: o.fields.filter((f) => f.inherited === from),
+    methods: methods.filter((m) => m.inherited === from),
+  }));
+  return [own, ...parents];
 }
 
 /** Tamanho de uma fileira de objetos lado a lado. */
@@ -69,42 +108,57 @@ export function objectsSize(list: ObjectState[], syntax: Syntax): { width: numbe
           <span class="address">{{ o.address }}</span>
         }
       </div>
-      <div class="fields" aria-hidden="true">
-        @for (f of o.fields; track f.name) {
-          <div
-            class="field"
-            [class.is-focus]="f.focus"
-            [class.is-error]="f.error"
-            [class.is-locked]="f.locked"
-            animate.enter="kit-rise"
-          >
-            <span class="field-name"
-              >{{ f.name }}
-              @if (f.locked) {
-                <svg class="lock" [class.is-open]="f.open" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2.5" />
-                  <path
-                    [attr.d]="f.open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'"
-                    fill="none"
-                    stroke-width="2.4"
-                  />
-                </svg>
+      @for (b of bands(); track b.from ?? '') {
+        <div class="band" [class.is-parent]="b.from" aria-hidden="true">
+          @if (b.from) {
+            <span class="band-name">{{ b.from }}</span>
+          }
+          @if (b.fields.length) {
+            <div class="fields">
+              @for (f of b.fields; track f.name) {
+                <div
+                  class="field"
+                  [class.is-focus]="f.focus"
+                  [class.is-error]="f.error"
+                  [class.is-locked]="f.locked"
+                  animate.enter="kit-rise"
+                >
+                  <span class="field-name"
+                    >{{ f.name }}
+                    @if (f.locked) {
+                      <svg class="lock" [class.is-open]="f.open" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="10" rx="2.5" />
+                        <path
+                          [attr.d]="f.open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'"
+                          fill="none"
+                          stroke-width="2.4"
+                        />
+                      </svg>
+                    }
+                  </span>
+                  @if (f.value !== undefined) {
+                    @for (v of [f.value]; track v) {
+                      <span class="field-value" animate.enter="value-in">{{ v }}</span>
+                    }
+                  } @else {
+                    <span class="field-type">{{ typeOf(f) }}</span>
+                  }
+                </div>
               }
-            </span>
-            @if (f.value !== undefined) {
-              @for (v of [f.value]; track v) {
-                <span class="field-value" animate.enter="value-in">{{ v }}</span>
+            </div>
+          }
+          @if (b.methods.length) {
+            <div class="methods">
+              @for (m of b.methods; track m.name) {
+                <span
+                  class="method"
+                  [class.is-overridden]="m.overridden"
+                  [class.is-active]="lit(m, 'own')"
+                  [class.is-super]="lit(m, 'super')"
+                  >{{ m.name }}()</span
+                >
               }
-            } @else {
-              <span class="field-type">{{ typeOf(f) }}</span>
-            }
-          </div>
-        }
-      </div>
-      @if (o.methods?.length) {
-        <div class="methods" aria-hidden="true">
-          @for (m of o.methods; track m.name) {
-            <span class="method" [class.is-active]="m.active">{{ m.name }}()</span>
+            </div>
           }
         </div>
       }
@@ -117,6 +171,17 @@ export class KitObject {
   private readonly t = inject(I18n).t;
 
   readonly width = computed(() => objectSize(this.state(), this.syntax()).width);
+  readonly bands = computed(() => objectBands(this.state()));
+
+  /**
+   * Botão aceso: `true` acende o botão; no sobrescrito, `own` a tampa, `super` o botão da mãe
+   * por baixo e `both` os dois.
+   */
+  lit(m: ObjectMethod, part: 'own' | 'super'): boolean {
+    if (!m.active) return false;
+    if (m.active === true) return part === 'own';
+    return m.active === 'both' || m.active === part;
+  }
 
   typeOf(f: ObjectField): string {
     return pick(f.type, this.syntax()) ?? '';
@@ -128,10 +193,21 @@ export class KitObject {
     const o = this.state();
     const kind = o.blueprint ? ex.objectBlueprint : ex.objectLabel;
     const at = o.address ? ` ${ex.objectAt} ${o.address}` : '';
+    const notes = (item: { locked?: boolean; inherited?: string; overridden?: boolean }) =>
+      [
+        item.locked ? ex.objectPrivate : '',
+        item.inherited ? `${ex.objectInherited} ${item.inherited}` : '',
+        item.overridden ? `${ex.objectOverridden} ${o.className}` : '',
+      ]
+        .filter(Boolean)
+        .map((n) => ` (${n})`)
+        .join('');
     const fields = o.fields
-      .map((f) => `${f.name}${f.locked ? ` (${ex.objectPrivate})` : ''} ${cellText(f, this.syntax())}`.trim())
+      .map((f) => `${f.name}${notes(f)} ${cellText(f, this.syntax())}`.trim())
       .join(', ');
-    const methods = o.methods?.length ? `; ${ex.objectMethods}: ${o.methods.map((m) => m.name).join(', ')}` : '';
+    const methods = o.methods?.length
+      ? `; ${ex.objectMethods}: ${o.methods.map((m) => `${m.name}${notes(m)}`).join(', ')}`
+      : '';
     return `${kind} ${o.className}${at}: ${fields}${methods}`;
   });
 }

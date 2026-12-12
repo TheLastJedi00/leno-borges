@@ -1,4 +1,5 @@
 import { javaSource } from './java-source';
+import { withoutHash } from './java-source';
 
 describe('javaSource (check:java)', () => {
   it('sem classe nem // no main, tudo dentro do main', () => {
@@ -53,5 +54,14 @@ describe('javaSource (check:java)', () => {
     }
     expect(src.indexOf('  static int dobro(int n) {')).toBeGreaterThan(mainAt);
     expect(src.indexOf('    Aluno a1 = new Aluno();')).toBeGreaterThan(src.indexOf('public static void main'));
+  });
+});
+
+describe('saída do Java sem o hash', () => {
+  it('ignora o hash do texto de um objeto e de um array, e mais nada', () => {
+    expect(withoutHash('Aluno@1b6d3586')).toBe(withoutHash('Aluno@6d06d69c'));
+    expect(withoutHash('[Ljava.lang.String;@7a81197d')).toBe('[Ljava.lang.String;@');
+    expect(withoutHash('ana@escola.com')).toBe('ana@escola.com');
+    expect(withoutHash('Aluno@1b6d3586')).not.toBe(withoutHash('Professor@1b6d3586'));
   });
 });

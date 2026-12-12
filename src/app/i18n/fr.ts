@@ -518,6 +518,8 @@ export const fr: Dictionary = {
       objectBlueprint: 'plan de la classe',
       objectAt: 'à',
       objectPrivate: 'privé',
+      objectInherited: 'hérité de',
+      objectOverridden: 'redéfini dans',
       objectMethods: 'méthodes',
     },
   },

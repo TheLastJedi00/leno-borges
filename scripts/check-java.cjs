@@ -40,13 +40,13 @@ execFileSync(process.execPath, [
 ], { stdio: 'inherit' });
 const { pick } = require(path.join(out, 'kit.data.js'));
 const { codeWithValue, finishedRuns, plainCode } = require(path.join(out, 'ui/code/code-markup.js'));
-const { javaSource } = require(path.join(out, 'decks/java-source.js'));
+const { javaSource, withoutHash } = require(path.join(out, 'decks/java-source.js'));
 
 /** Tempo máximo de cada execução: um laço infinito por engano acusa o slide em vez de travar. */
 const TIMEOUT_MS = 10000;
 const clean = (s) => String(s).replace(/\r/g, '');
-/** O endereço do array muda a cada execução (`[Ljava.lang.String;@1b6d3586`): compara sem ele. */
-const noAddress = (s) => String(s).replace(/;@[0-9a-f]+/g, ';@');
+/** O hash do texto de um objeto ou array muda a cada execução (`Aluno@1b6d3586`): compara sem ele. */
+const noAddress = (s) => withoutHash(String(s));
 
 /** Compila e roda; devolve as linhas que a turma veria (saída, `error: ...` ou a exceção). */
 function runJava(code) {

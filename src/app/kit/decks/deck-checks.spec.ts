@@ -1,4 +1,4 @@
-import type { Deck, SceneStep } from '../kit.data';
+import type { Deck, ObjectState, SceneStep } from '../kit.data';
 import {
   branchProblems,
   jsOutputProblems,
@@ -261,5 +261,28 @@ describe('objectProblems com cadeado', () => {
   it('acusa o privado mudando de fora (sem sala ou com o this de outro objeto)', () => {
     expect(objectProblems(scene([{ objects: [conta('100')] }, { objects: [conta('-500')] }]), ['js']).length).toBe(1);
     expect(objectProblems(scene([{ objects: [conta('100')] }, { objects: [conta('0')], stack: frames('#C2') }]), ['js']).length).toBe(1);
+  });
+});
+
+describe('objectProblems com herança', () => {
+  const deckWith = (o: ObjectState): Deck => ({
+    slides: [{ id: 'h', kind: 'scene', depth: 'core', title: 't', notes: ['n'], steps: [{ objects: [o] }] }],
+  });
+  const aluno: ObjectState = {
+    id: '#A1',
+    className: 'Aluno',
+    address: '#A1',
+    parent: 'Pessoa',
+    fields: [{ name: 'nome', value: '"Ana"', inherited: 'Pessoa' }],
+    methods: [{ name: 'apresentar', inherited: 'Pessoa', overridden: true }],
+  };
+
+  it('aceita o herdado de uma mãe do objeto', () => {
+    expect(objectProblems(deckWith(aluno), ['js'])).toEqual([]);
+  });
+
+  it('acusa herdado de quem não é mãe e sobrescrito sem mãe', () => {
+    expect(objectProblems(deckWith({ ...aluno, parent: undefined }), ['js']).length).toBe(2);
+    expect(objectProblems(deckWith({ ...aluno, methods: [{ name: 'apresentar', overridden: true }] }), ['js']).length).toBe(1);
   });
 });

@@ -515,6 +515,8 @@ export const pt: Dictionary = {
       objectBlueprint: 'planta da classe',
       objectAt: 'em',
       objectPrivate: 'privado',
+      objectInherited: 'herdado de',
+      objectOverridden: 'sobrescrito em',
       objectMethods: 'métodos',
     },
   },
