@@ -306,13 +306,22 @@ export interface ObjectField {
   locked?: boolean;
   /** Cadeado aberto: o acesso vem de dentro do objeto (um método dele). */
   open?: boolean;
+  /** Herdado: nome da classe mãe de onde veio (o compartimento vai para a faixa dela). */
+  inherited?: string;
 }
 
 /** Botão do objeto (método). */
 export interface ObjectMethod {
   name: string;
-  /** Apertado nesta etapa (o método está rodando). */
-  active?: boolean;
+  /**
+   * Apertado nesta etapa (o método está rodando). No sobrescrito: `own` acende a tampa (a versão
+   * da filha), `super` o botão da mãe por baixo, `both` os dois (`super.metodo()`).
+   */
+  active?: boolean | 'own' | 'super' | 'both';
+  /** Herdado: nome da classe mãe de onde veio (o botão vai para a faixa dela). */
+  inherited?: string;
+  /** Sobrescrito: o botão herdado ganha a tampa da filha (`className` do objeto). */
+  overridden?: boolean;
 }
 
 /**
@@ -327,11 +336,18 @@ export interface ObjectState {
   address?: string;
   /** É a planta (a classe), não um objeto. */
   blueprint?: boolean;
+  /** Classes mães, da mais antiga (embaixo) para a mais nova: uma faixa cada, sob a da classe. */
+  parent?: string | string[];
   fields: ObjectField[];
   methods?: ObjectMethod[];
   focus?: boolean;
   error?: boolean;
   dim?: boolean;
+}
+
+/** Classes mães de um objeto, da mais antiga para a mais nova. */
+export function parentsOf(o: ObjectState): string[] {
+  return o.parent === undefined ? [] : Array.isArray(o.parent) ? o.parent : [o.parent];
 }
 
 /** Estado de uma etapa; cada etapa herda a anterior e sobrescreve só o que declara. */
