@@ -2,6 +2,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { SceneSlide } from '../kit.data';
 import { SceneView, chestZoom, flowZoom } from './scene-view';
+import { codeFontSize } from './scene-view';
 
 describe('chestZoom', () => {
   it('um baú não muda de tamanho', () => {
@@ -166,5 +167,15 @@ describe('SceneView com objetos', () => {
     const z1 = render(1).componentInstance.objectsZoom();
     expect(z0).toBe(z1);
     expect(z0).toBeLessThan(1);
+  });
+});
+
+describe('tamanho da fonte do código', () => {
+  it('diminui com o trecho comprido; 20 a partir de 12 linhas', () => {
+    expect(codeFontSize(6, false)).toBe(30);
+    expect(codeFontSize(9, true)).toBe(22);
+    expect(codeFontSize(11, false)).toBe(22);
+    expect(codeFontSize(12, false)).toBe(20);
+    expect(codeFontSize(14, true)).toBe(20);
   });
 });

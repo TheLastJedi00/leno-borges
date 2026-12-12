@@ -439,6 +439,12 @@ export const fr: Dictionary = {
               'Comment réunir les données et le comportement d’une chose dans un objet, expliqué avec le plan d’un coffre et les coffres construits à partir de lui.',
             duration: '10 min à 3 h',
           },
+          'construtor-e-encapsulamento': {
+            title: 'Constructeur et encapsulation',
+            summary:
+              'Comment l’objet naît prêt et protège ses propres données, expliqué avec le cadenas du compartiment qui ne s’ouvre que de l’intérieur.',
+            duration: '10 min à 3 h',
+          },
         },
       },
     },
