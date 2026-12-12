@@ -374,7 +374,7 @@ export const deck: Deck = {
       id: 'super-metodo',
       kind: 'scene',
       depth: 'core',
-      title: 'super.metodo(): aproveitar e acrescentar',
+      title: 'super.metodo(): reaproveitar',
       description: 'O apresentar do Aluno chama super.apresentar(): acendem a tampa e o botão da Pessoa por baixo.',
       code: code.superMethod,
       steps: [

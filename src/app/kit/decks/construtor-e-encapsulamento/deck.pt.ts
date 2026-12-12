@@ -486,7 +486,7 @@ export const deck: Deck = {
       depth: 'extra',
       tag: 'Curiosidade',
       syntaxes: ['ts'],
-      title: 'O private do TypeScript some no JavaScript',
+      title: 'O private do TS some no JS',
       code: only.erased,
       steps: [
         {
