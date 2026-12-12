@@ -523,6 +523,8 @@ export const en: Dictionary = {
       objectPrivate: 'private',
       objectInherited: 'inherited from',
       objectOverridden: 'overridden in',
+      objectAbstract: 'abstract',
+      objectContract: 'signs the contract',
       objectMethods: 'methods',
     },
   },

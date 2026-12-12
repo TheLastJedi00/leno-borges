@@ -523,6 +523,8 @@ export const pt: Dictionary = {
       objectPrivate: 'privado',
       objectInherited: 'herdado de',
       objectOverridden: 'sobrescrito em',
+      objectAbstract: 'abstrata',
+      objectContract: 'assina o contrato',
       objectMethods: 'métodos',
     },
   },
