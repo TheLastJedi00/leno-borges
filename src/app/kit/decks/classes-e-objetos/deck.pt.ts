@@ -21,6 +21,10 @@ const aluno = (address: string, nome: string, nota: string, focus?: 'nome' | 'no
 const comNota = (address: string, nota: string, active = false, focus = false): ObjectState =>
   obj('Aluno', address, [['nota', nota, { focus }]], [{ name: 'aprovado', active }]);
 
+/** Aluno só com a nota. */
+const notaSo = (address: string, nota: string, focus = false): ObjectState =>
+  obj('Aluno', address, [['nota', nota, { focus }]]);
+
 const TS_THIS = "error: Cannot find name 'nota'. Did you mean the instance member 'this.nota'?";
 const TS_IDADE = "error: Property 'idade' does not exist on type 'Aluno'.";
 const JAVA_STATIC = 'error: non-static method aprovado() cannot be referenced from a static context';
@@ -274,15 +278,15 @@ export const deck: Deck = {
       explanation: 'a2.nota recebeu uma cópia do 8. Mudar a1.nota depois não muda a de a2.',
       trace: [
         {
-          activeLine: M(8),
-          objects: [aluno('#A1', '""', '8'), aluno('#A2', '""', '8', 'nota')],
+          activeLine: M(7),
+          objects: [notaSo('#A1', '8'), notaSo('#A2', '8', true)],
           chests: [ref('a1', '#A1', 'Aluno'), ref('a2', '#A2', 'Aluno')],
         },
         {
-          activeLine: M(9),
-          objects: [aluno('#A1', '""', '10', 'nota'), aluno('#A2', '""', '8')],
+          activeLine: M(8),
+          objects: [notaSo('#A1', '10', true), notaSo('#A2', '8')],
         },
-        { activeLine: M(10), output: '8' },
+        { activeLine: M(9), output: '8' },
       ],
       notes: [
         '30 segundos para cada pessoa decidir sozinha, depois votação',
@@ -344,27 +348,27 @@ export const deck: Deck = {
       steps: [
         {
           caption: 'a1.aprovado(): a sala abre com this valendo #A1, a nota 8.',
-          activeLine: 4,
+          activeLine: 3,
           objects: [comNota('#A1', '8', true), comNota('#A2', '6')],
           chests: [ref('a1', '#A1', 'Aluno'), ref('a2', '#A2', 'Aluno')],
           stack: stack([['aprovado', [['this', '#A1']]]], 'true'),
         },
         {
           caption: 'Devolve true e fecha.',
-          activeLine: M(9),
+          activeLine: M(7),
           objects: [comNota('#A1', '8'), comNota('#A2', '6')],
           stack: stack(),
           output: 'true',
         },
         {
           caption: 'a2.aprovado(): o mesmo código, agora com this valendo #A2, a nota 6.',
-          activeLine: 4,
+          activeLine: 3,
           objects: [comNota('#A1', '8'), comNota('#A2', '6', true)],
           stack: stack([['aprovado', [['this', '#A2']]]], 'false'),
         },
         {
           caption: 'Um método escrito uma vez, uma resposta para cada objeto.',
-          activeLine: M(10),
+          activeLine: M(8),
           objects: [comNota('#A1', '8'), comNota('#A2', '6')],
           stack: stack(),
           output: 'true\nfalse',
@@ -575,14 +579,14 @@ export const deck: Deck = {
         {
           caption: 'Na aula 9, toda função levava static. E se chamar aprovado() pela classe, sem objeto?',
           value: '{t:Aluno}',
-          activeLine: 10,
+          activeLine: 8,
           output: JAVA_STATIC,
           outputTone: 'error',
         },
         {
           caption: 'Sem static, o método é do objeto: precisa de um aluno para saber de qual nota falar.',
           value: '{n:a1}',
-          activeLine: 10,
+          activeLine: 8,
           output: 'true',
           outputTone: 'ok',
         },
