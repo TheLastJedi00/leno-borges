@@ -501,6 +501,10 @@ export const fr: Dictionary = {
       stackLabel: 'pile d’appels',
       stackFile: 'fichier',
       stackReturns: 'renvoie',
+      objectLabel: 'objet',
+      objectBlueprint: 'plan de la classe',
+      objectAt: 'à',
+      objectMethods: 'méthodes',
     },
   },
 };

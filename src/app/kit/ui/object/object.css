@@ -1,0 +1,184 @@
+/* O objeto é um baú grande: corpo sólido, compartimentos etiquetados e botões na frente */
+.object {
+  --edge: color-mix(in oklab, var(--color-accent) 55%, transparent);
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px 18px;
+  border-radius: 20px;
+  border: 3px solid var(--edge);
+  background: linear-gradient(180deg, #36363c, #2a2a2d);
+  box-shadow: var(--shadow-raised);
+  transition:
+    opacity 0.4s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+  animation: object-build 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A planta: só o contorno tracejado, sem valores */
+.object.is-blueprint {
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--color-accent-soft) 70%, transparent);
+  background: color-mix(in oklab, var(--color-accent) 7%, var(--color-ink));
+  box-shadow: none;
+}
+
+.object.is-focus {
+  border-color: var(--color-accent);
+  box-shadow:
+    var(--shadow-raised),
+    0 0 0 6px color-mix(in oklab, var(--color-accent) 25%, transparent);
+}
+
+.object.is-error {
+  border-color: var(--color-kit-error);
+}
+
+.object.is-dim {
+  opacity: 0.35;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+}
+
+.class-name {
+  font: 600 22px var(--font-mono);
+  color: var(--color-paper);
+}
+
+.is-blueprint .class-name::before {
+  content: 'class ';
+  color: var(--color-kit-keyword);
+}
+
+.address {
+  margin-left: auto;
+  font: 500 18px var(--font-mono);
+  color: var(--color-faint);
+}
+
+.is-focus .address {
+  color: var(--color-paper);
+}
+
+.fields {
+  display: grid;
+  gap: 8px;
+}
+
+/* Compartimento: etiqueta e valor, como o baú em miniatura da pilha */
+.field {
+  display: flex;
+  overflow: hidden;
+  height: 38px;
+  border-radius: 10px;
+  border: 2px solid var(--color-line);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-inset);
+  font: 600 20px/34px var(--font-mono);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.field.is-focus {
+  border-color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 18%, var(--color-ink));
+}
+
+.field.is-error {
+  border-color: var(--color-kit-error);
+  background: color-mix(in oklab, var(--color-kit-error) 16%, var(--color-ink));
+}
+
+.field-name {
+  padding: 0 10px;
+  background: var(--color-raised);
+  color: var(--color-kit-name);
+}
+
+.field-value {
+  padding: 0 12px;
+  color: var(--color-kit-value);
+  white-space: pre;
+}
+
+.field-type {
+  padding: 0 12px;
+  color: var(--color-faint);
+  font-style: italic;
+}
+
+/* Botões: os métodos, na frente do baú */
+.methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.method {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--color-raised);
+  box-shadow: var(--shadow-raised);
+  font: 600 20px var(--font-mono);
+  color: var(--color-muted);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.is-blueprint .method {
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed var(--color-line);
+}
+
+/* Botão apertado: o método está rodando */
+.method.is-active {
+  background: var(--color-accent-deep);
+  color: white;
+  box-shadow: var(--shadow-inset);
+}
+
+.value-in {
+  animation: value-in 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+@keyframes value-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes object-build {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .object,
+  .field,
+  .method,
+  .value-in {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* O atalho `font:` religa as ligaduras; o kit mostra os operadores como se digita */
+.class-name,
+.address,
+.field,
+.method {
+  font-variant-ligatures: none;
+}

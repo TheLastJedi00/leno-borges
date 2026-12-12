@@ -498,6 +498,10 @@ export const en: Dictionary = {
       stackLabel: 'call stack',
       stackFile: 'file',
       stackReturns: 'returns',
+      objectLabel: 'object',
+      objectBlueprint: 'class blueprint',
+      objectAt: 'at',
+      objectMethods: 'methods',
     },
   },
 };

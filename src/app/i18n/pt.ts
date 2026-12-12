@@ -498,6 +498,10 @@ export const pt: Dictionary = {
       stackLabel: 'pilha de chamadas',
       stackFile: 'arquivo',
       stackReturns: 'devolve',
+      objectLabel: 'objeto',
+      objectBlueprint: 'planta da classe',
+      objectAt: 'em',
+      objectMethods: 'métodos',
     },
   },
 };
