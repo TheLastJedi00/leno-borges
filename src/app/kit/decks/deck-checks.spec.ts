@@ -286,3 +286,29 @@ describe('objectProblems com herança', () => {
     expect(objectProblems(deckWith({ ...aluno, methods: [{ name: 'apresentar', overridden: true }] }), ['js']).length).toBe(1);
   });
 });
+
+describe('objectProblems com contratos e classes abstratas', () => {
+  const deckWith = (o: ObjectState): Deck => ({
+    slides: [{ id: 'c', kind: 'scene', depth: 'core', title: 't', notes: ['n'], steps: [{ objects: [o] }] }],
+  });
+  const pix: ObjectState = {
+    id: '#X1',
+    className: 'Pix',
+    address: '#X1',
+    fields: [],
+    methods: [{ name: 'pagar' }],
+    contracts: [{ name: 'Pagavel', methods: ['pagar'] }],
+  };
+
+  it('aceita o objeto com os botões exigidos e a planta abstrata', () => {
+    expect(objectProblems(deckWith(pix), ['ts'])).toEqual([]);
+    const forma: ObjectState = { id: 'f', className: 'Forma', blueprint: true, abstract: true, fields: [], methods: [{ name: 'area', abstract: true }] };
+    expect(objectProblems(deckWith(forma), ['ts'])).toEqual([]);
+  });
+
+  it('acusa contrato sem o botão (a não ser no erro) e abstrata virando objeto', () => {
+    expect(objectProblems(deckWith({ ...pix, methods: [] }), ['ts']).length).toBe(1);
+    expect(objectProblems(deckWith({ ...pix, methods: [], error: true }), ['ts'])).toEqual([]);
+    expect(objectProblems(deckWith({ ...pix, abstract: true }), ['ts']).length).toBe(1);
+  });
+});
