@@ -34,6 +34,10 @@ const aluno = (
     { parent: 'Pessoa' },
   );
 
+/** Aluno #A1 só com a nota e o apresentar sobrescrito (slide do super.apresentar). */
+const alunoNota = (active?: ObjectMethod['active']): ObjectState =>
+  obj('Aluno', '#A1', [['nota', '9']], [apresentar({ overridden: true, active })], { parent: 'Pessoa' });
+
 /** Professor #P1 (filha de Pessoa) com o apresentar sobrescrito. */
 const professor = (active?: ObjectMethod['active']): ObjectState =>
   obj('Professor', '#P1', [['nome', '""', { inherited: 'Pessoa' }]], [apresentar({ overridden: true, active })], {
@@ -281,9 +285,9 @@ export const deck: Deck = {
           caption: {
             js: 'O JavaScript para ao criar o objeto: a mãe não foi montada.',
             ts: 'O TypeScript recusa: o construtor da filha precisa do super.',
-            java: 'O Java tenta chamar super() sem argumentos, e a Pessoa não tem esse construtor.',
+            java: 'O Java chama super() sozinho, e a Pessoa não tem construtor vazio.',
           },
-          activeLine: M(11),
+          activeLine: M(9),
           output: { js: JS_SUPER, ts: TS_SUPER, java: JAVA_SUPER },
           outputTone: 'error',
         },
@@ -375,32 +379,31 @@ export const deck: Deck = {
       code: code.superMethod,
       steps: [
         {
-          caption: 'a.apresentar(): roda a versão do Aluno.',
-          activeLine: L(13, 15),
-          objects: [aluno('"Ana"', '9', { method: { overridden: true, active: 'own' } })],
-          chests: [ref('a', '#A1', 'Aluno')],
+          caption: 'apresentar() no Aluno: roda a versão do Aluno.',
+          activeLine: L(10, 12),
+          objects: [alunoNota('own')],
           stack: stack([['apresentar', [['this', '#A1']]]]),
         },
         {
           caption: 'super.apresentar() chama a versão da mãe: acende o botão de baixo.',
-          activeLine: L(8, 9),
-          objects: [aluno('"Ana"', '9', { method: { overridden: true, active: 'both' } })],
+          activeLine: L(7, 8),
+          objects: [alunoNota('both')],
           stack: stack([
             ['apresentar', [['this', '#A1']]],
             ['super.apresentar', [['this', '#A1']]],
           ]),
         },
         {
-          caption: 'A mãe devolve "Sou Ana"; o Aluno acrescenta a nota.',
-          activeLine: L(8, 9),
-          objects: [aluno('"Ana"', '9', { method: { overridden: true, active: 'own' } })],
-          stack: stack([['apresentar', [['this', '#A1']]]], '"Sou Ana, nota 9"'),
+          caption: 'A mãe devolve "Sou uma pessoa"; o Aluno acrescenta a nota.',
+          activeLine: L(7, 8),
+          objects: [alunoNota('own')],
+          stack: stack([['apresentar', [['this', '#A1']]]], '"Sou uma pessoa, nota 9"'),
         },
         {
           caption: 'Aproveitou a frase da mãe sem copiar.',
-          objects: [aluno('"Ana"', '9', { method: { overridden: true } })],
+          objects: [alunoNota()],
           stack: stack(),
-          output: 'Sou Ana, nota 9',
+          output: 'Sou uma pessoa, nota 9',
         },
       ],
       notes: [
@@ -718,18 +721,17 @@ export const deck: Deck = {
       code: code.school,
       steps: [
         {
-          caption: 'Professor sobrescreve apresentar com a própria frase.',
-          activeLine: L(10, 13),
-          output: 'Ensino Física',
+          caption: 'Coordenador é um Funcionario e sobrescreve apresentar.',
+          activeLine: L(4, 4),
         },
         {
-          caption: 'Coordenador aproveita a frase da mãe com super e acrescenta. Sua vez: Veiculo, Carro e Moto com descrever().',
-          activeLine: L(11, 14),
-          output: 'Ensino Física\nSou funcionário e coordeno',
+          caption: 'Aproveita a frase da mãe com super e acrescenta. Sua vez: Veiculo, Carro e Moto com descrever().',
+          activeLine: L(7, 9),
+          output: 'Sou funcionário e coordeno',
         },
       ],
       notes: [
-        'Junta tudo: extends, sobrescrever e super.metodo()',
+        'Junta tudo: extends, sobrescrever e super.metodo(); o Professor (slide 8) é o outro jeito de sobrescrever, sem aproveitar a mãe',
         'Desafio: Veiculo com rodas e descrever(); Carro e Moto herdam e sobrescrevem descrever()',
         'Extra: Moto chama super.descrever() e acrescenta "e empina"',
       ],

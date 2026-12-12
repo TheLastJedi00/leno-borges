@@ -62,14 +62,14 @@ const pessoaCtor = (s: Syntax) => [
 ];
 
 /** Aluno com o construtor que chama (ou esquece) o `super`. */
-const alunoCtor = (s: Syntax, withSuper: boolean) => [
+const alunoCtor = (s: Syntax) => [
   cls('Aluno', 'Pessoa'),
   declare(s, 'nota', NUM),
   ctor(s, 'Aluno', [
     ['nome', TEXT],
     ['nota', NUM],
   ]),
-  withSuper && '    {k:super}({n:nome});',
+  '    {k:super}({n:nome});',
   '    {k:this}.{n:nota} = {n:nota};',
   '  }',
   '}',
@@ -103,14 +103,20 @@ export const code = {
   /** Slide 5: `super(nome)` no construtor da filha. */
   superCtor: bySyntax((s) => [
     ...pessoaCtor(s),
-    ...alunoCtor(s, true),
+    ...alunoCtor(s),
     ...noMain(s),
     create(s, 'a', 'Aluno', '{v:"Ana"}, {v:9}'),
   ]),
   /** Slide 6: o construtor da filha sem `super`. */
   noSuper: bySyntax((s) => [
     ...pessoaCtor(s),
-    ...alunoCtor(s, false),
+    cls('Aluno', 'Pessoa'),
+    declare(s, 'nota', NUM),
+    `${ctor(s, 'Aluno', [
+      ['nome', TEXT],
+      ['nota', NUM],
+    ])} {k:this}.{n:nota} = {n:nota}; }`,
+    '}',
     ...noMain(s),
     create(s, 'a', 'Aluno', '{v:"Ana"}, {v:9}'),
   ]),
@@ -127,7 +133,9 @@ export const code = {
   ]),
   /** Slide 9: `super.apresentar()` e a nota. */
   superMethod: bySyntax((s) => [
-    ...pessoa(s),
+    cls('Pessoa'),
+    returns(s, 'apresentar', '{v:"Sou uma pessoa"}'),
+    '}',
     cls('Aluno', 'Pessoa'),
     field(s, 'nota', NUM, '9'),
     ann(s),
@@ -136,9 +144,7 @@ export const code = {
     '  }',
     '}',
     ...noMain(s),
-    create(s, 'a', 'Aluno'),
-    '{n:a}.{n:nome} = {v:"Ana"};',
-    print(s, '{n:a}.{f:apresentar}()'),
+    print(s, '{k:new} {t:Aluno}().{f:apresentar}()'),
   ]),
   /** Slide 10: erro de digitação no nome do método sobrescrito. */
   typo: bySyntax((s) => [
@@ -222,16 +228,11 @@ export const code = {
     cls('Funcionario'),
     returns(s, 'apresentar', '{v:"Sou funcionário"}'),
     '}',
-    cls('Professor', 'Funcionario'),
-    ann(s),
-    returns(s, 'apresentar', '{v:"Ensino Física"}'),
-    '}',
     cls('Coordenador', 'Funcionario'),
     ann(s),
     returns(s, 'apresentar', '{k:super}.{f:apresentar}() + {v:" e coordeno"}'),
     '}',
     ...noMain(s),
-    print(s, '{k:new} {t:Professor}().{f:apresentar}()'),
     print(s, '{k:new} {t:Coordenador}().{f:apresentar}()'),
   ]),
 } satisfies Record<string, Snippet>;
