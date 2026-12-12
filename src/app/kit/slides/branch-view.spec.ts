@@ -2,7 +2,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type BranchSlide, stepCount } from '../kit.data';
 import { codeWithValue } from '../ui/code/code-markup';
-import { BranchView } from './branch-view';
+import { BranchView, objectsWith } from './branch-view';
 
 const slide: BranchSlide = {
   id: 'b',
@@ -153,5 +153,39 @@ describe('exercício escolha o valor com a pilha', () => {
     expect(el.querySelector('kit-stack .var-value')!.textContent).toBe('3');
     expect(el.querySelector('kit-stack .returning')!.textContent).toContain('"Reprovado"');
     expect(view.stackZoom()).toBeGreaterThan(0);
+  });
+});
+
+describe('exercício escolha o valor com objeto', () => {
+  const conta: BranchSlide = {
+    ...slide,
+    flow: undefined,
+    variable: 'valor',
+    code: '{n:conta}.{f:sacar}({v:@@});',
+    objects: [{ id: '#C1', className: 'Conta', address: '#C1', fields: [{ name: 'saldo', value: '100', locked: true }] }],
+    choices: [
+      { value: '30', output: '', fields: { saldo: '70' } },
+      { value: '500', output: 'Saldo insuficiente' },
+    ],
+    goals: ['Saldo insuficiente'],
+  };
+
+  it('o compartimento recebe o valor da escolha, em destaque', () => {
+    expect(objectsWith(conta.objects as never, { saldo: '70' })[0].fields[0]).toEqual(
+      jasmine.objectContaining({ value: '70', focus: true, locked: true }),
+    );
+  });
+
+  it('mostra o objeto e troca o saldo ao escolher', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    const fixture = TestBed.createComponent(BranchView);
+    fixture.componentRef.setInput('slide', conta);
+    fixture.componentRef.setInput('syntax', 'java');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('kit-object .field-value')!.textContent).toBe('70');
+    fixture.componentInstance.choose(1);
+    await fixture.whenStable();
+    expect(el.querySelector('kit-object .field-value')!.textContent).toBe('100');
   });
 });
