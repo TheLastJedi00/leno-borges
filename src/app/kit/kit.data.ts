@@ -28,7 +28,7 @@ export interface TrackLessons {
     | 'listas'
     | 'lacos-de-repeticao'
     | 'funcoes';
-  'programacao-orientada-a-objetos': never;
+  'programacao-orientada-a-objetos': 'classes-e-objetos';
 }
 export type TrackId = keyof TrackLessons;
 export type LessonId = TrackLessons[TrackId];
@@ -670,7 +670,14 @@ export const tracks: Track[] = [
   },
   {
     slug: 'programacao-orientada-a-objetos',
-    lessons: [],
+    lessons: [
+      {
+        slug: 'classes-e-objetos',
+        syntaxes: ['js', 'ts', 'java'],
+        counts: { essencial: 10, completo: 21 },
+        load: () => import('./decks/classes-e-objetos/deck.pt').then((m) => m.deck),
+      },
+    ],
   },
 ];
 
