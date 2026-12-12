@@ -445,6 +445,12 @@ export const fr: Dictionary = {
               'Comment l’objet naît prêt et protège ses propres données, expliqué avec le cadenas du compartiment qui ne s’ouvre que de l’intérieur.',
             duration: '10 min à 3 h',
           },
+          heranca: {
+            title: 'Héritage',
+            summary:
+              'Comment écrire une seule fois ce que plusieurs classes ont en commun, expliqué avec le plan de la classe fille monté sur celui de la classe mère.',
+            duration: '10 min à 3 h',
+          },
         },
       },
     },
@@ -518,6 +524,8 @@ export const fr: Dictionary = {
       objectBlueprint: 'plan de la classe',
       objectAt: 'à',
       objectPrivate: 'privé',
+      objectInherited: 'hérité de',
+      objectOverridden: 'redéfini dans',
       objectMethods: 'méthodes',
     },
   },

@@ -56,3 +56,12 @@ export function javaSource(code: string): string {
     '',
   ].join('\n');
 }
+
+/**
+ * Saída do Java sem o que muda a cada execução: o hash depois do `@` no texto padrão de um
+ * objeto (`Aluno@1b6d3586`) ou de um array (`[Ljava.lang.String;@1b6d3586`). O slide mostra um
+ * valor de exemplo; a conferência compara o resto.
+ */
+export function withoutHash(output: string): string {
+  return output.replace(/([\w$.;\[]+)@[0-9a-f]{4,}\b/g, '$1@');
+}

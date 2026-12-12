@@ -162,6 +162,10 @@ export interface Dictionary {
       objectBlueprint: string;
       objectAt: string;
       objectMethods: string;
+      /** Item que veio da classe mãe: `herdado de Pessoa`. */
+      objectInherited: string;
+      /** Botão herdado reescrito pela filha: `sobrescrito em Professor`. */
+      objectOverridden: string;
       /** Compartimento com cadeado (`private`). */
       objectPrivate: string;
     };

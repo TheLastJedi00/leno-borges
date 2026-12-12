@@ -719,7 +719,7 @@ export const deck: Deck = {
       ],
       notes: [
         'Encapsulamento foi o segundo pilar',
-        'Próxima aula: herança, para não repetir atributos entre classes parecidas',
+        'Próxima aula, Herança: para não repetir atributos entre classes parecidas',
         'Abrir para perguntas',
       ],
     },

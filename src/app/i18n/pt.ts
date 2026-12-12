@@ -442,6 +442,12 @@ export const pt: Dictionary = {
               'Como o objeto já nasce pronto e protege os próprios dados, explicado com o cadeado do compartimento que só abre por dentro.',
             duration: '10 min a 3 h',
           },
+          heranca: {
+            title: 'Herança',
+            summary:
+              'Como escrever uma vez o que várias classes têm em comum, explicado com a planta da filha montada sobre a da mãe.',
+            duration: '10 min a 3 h',
+          },
         },
       },
     },
@@ -515,6 +521,8 @@ export const pt: Dictionary = {
       objectBlueprint: 'planta da classe',
       objectAt: 'em',
       objectPrivate: 'privado',
+      objectInherited: 'herdado de',
+      objectOverridden: 'sobrescrito em',
       objectMethods: 'métodos',
     },
   },

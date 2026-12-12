@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ObjectState } from '../../kit.data';
-import { KitObject, objectSize, objectsSize } from './object';
+import { KitObject, objectBands, objectSize, objectsSize } from './object';
 
 const planta: ObjectState = {
   id: 'aluno',
@@ -86,5 +86,49 @@ describe('KitObject (componente)', () => {
     expect(render(conta({ open: true })).querySelector('.lock.is-open')).not.toBeNull();
     expect(render(conta({ error: true })).querySelector('.field.is-locked.is-error')).not.toBeNull();
     expect(render({ ...ana }).querySelector('.lock')).toBeNull();
+  });
+
+  it('herança: faixa da mãe com o herdado, tampa da filha e o super acendendo os dois', () => {
+    const prof = (active: 'own' | 'super' | 'both'): ObjectState => ({
+      id: 'p',
+      className: 'Professor',
+      address: '#P1',
+      parent: 'Pessoa',
+      fields: [
+        { name: 'nome', value: '"Rui"', inherited: 'Pessoa' },
+        { name: 'disciplina', value: '"Matemática"' },
+      ],
+      methods: [{ name: 'apresentar', inherited: 'Pessoa', overridden: true, active }],
+    });
+    const own = render(prof('own'));
+    expect(own.querySelectorAll('.band').length).toBe(2);
+    expect(own.querySelector('.band.is-parent .band-name')!.textContent).toBe('Pessoa');
+    expect(own.querySelector('.band.is-parent .field-name')!.textContent).toContain('nome');
+    expect(own.querySelector('.method.is-overridden.is-active')).not.toBeNull();
+    expect(own.querySelector('.method.is-super')).toBeNull();
+    const both = render(prof('both'));
+    expect(both.querySelector('.method.is-active.is-super')).not.toBeNull();
+    expect(render(prof('super')).querySelector('.method.is-active')).toBeNull();
+    expect(own.querySelector('[role="img"]')!.getAttribute('aria-label')).toMatch(
+      /nome \(\S+ \S+ Pessoa\) "Rui".*apresentar \(\S+ \S+ Pessoa\) \(\S+ \S+ Professor\)/,
+    );
+  });
+});
+
+describe('objeto (faixas)', () => {
+  it('três níveis: a classe em cima, depois a mãe mais nova, a mais antiga embaixo; mais alto', () => {
+    const o: ObjectState = {
+      id: 'p',
+      className: 'Professor',
+      parent: ['Pessoa', 'Funcionario'],
+      fields: [
+        { name: 'nome', value: '"Rui"', inherited: 'Pessoa' },
+        { name: 'salario', value: '5000', inherited: 'Funcionario' },
+        { name: 'disciplina', value: '"Física"' },
+      ],
+    };
+    expect(objectBands(o).map((b) => b.from)).toEqual([undefined, 'Funcionario', 'Pessoa']);
+    const flat = { ...o, parent: undefined, fields: o.fields.map((f) => ({ ...f, inherited: undefined })) };
+    expect(objectSize(o, 'java').height).toBeGreaterThan(objectSize(flat, 'java').height);
   });
 });
