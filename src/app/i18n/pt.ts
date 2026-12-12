@@ -426,6 +426,18 @@ export const pt: Dictionary = {
           },
         },
       },
+      'programacao-orientada-a-objetos': {
+        title: 'Programação Orientada a Objetos',
+        description: 'Organizar o código em objetos: os quatro pilares, um por aula.',
+        lessons: {
+          'classes-e-objetos': {
+            title: 'Classes e Objetos',
+            summary:
+              'Como juntar os dados e o comportamento de uma coisa num objeto, explicado com a planta de um baú e os baús construídos a partir dela.',
+            duration: '10 min a 3 h',
+          },
+        },
+      },
     },
     player: {
       loading: 'Carregando aula…',
@@ -493,6 +505,10 @@ export const pt: Dictionary = {
       stackLabel: 'pilha de chamadas',
       stackFile: 'arquivo',
       stackReturns: 'devolve',
+      objectLabel: 'objeto',
+      objectBlueprint: 'planta da classe',
+      objectAt: 'em',
+      objectMethods: 'métodos',
     },
   },
 };

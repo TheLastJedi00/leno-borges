@@ -166,7 +166,7 @@ export const deck: Deck = {
       notes: [
         'Java: todo programa tem uma class (com o nome do arquivo: Aula.java, class Aula) e um main; até a aula 8 os slides mostravam só o miolo do main',
         'public static void main(String[] args): a JVM procura exatamente esse nome para começar',
-        'static: por enquanto, toda função nossa leva static, como o main; o porquê fica para a aula de objetos',
+        'static: por enquanto, toda função nossa leva static, como o main; o porquê fica para a aula Classes e Objetos (trilha de orientação a objetos)',
         'String[] args é o parâmetro do main (o array da curiosidade da aula 7): o que se digita depois do nome do programa no terminal',
         'JS/TS: não tem main; o arquivo roda de cima para baixo e a função só roda quando é chamada',
       ],
@@ -786,7 +786,7 @@ export const deck: Deck = {
       notes: [
         'Java: o main é uma função; as nossas ficam ao lado dele, com static',
         'Pedir para a turma transformar um exercício de uma aula anterior em função (par ou ímpar, maior valor)',
-        'Próxima etapa da trilha: objetos, onde o static vai embora',
+        'Próxima aula: Classes e Objetos, que abre a trilha de orientação a objetos e explica o static',
         'Abrir para perguntas',
       ],
     },

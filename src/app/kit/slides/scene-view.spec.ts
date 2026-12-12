@@ -119,3 +119,52 @@ describe('SceneView com pilha de chamadas', () => {
     expect(el.querySelectorAll('kit-stack .frame').length).toBe(1);
   });
 });
+
+describe('SceneView com objetos', () => {
+  const aluno = (address: string, nota: string) => ({
+    id: address,
+    className: 'Aluno',
+    address,
+    fields: [{ name: 'nota', value: nota }],
+  });
+  const slide: SceneSlide = {
+    id: 'o',
+    kind: 'scene',
+    depth: 'core',
+    title: 't',
+    notes: ['n'],
+    code: '{k:const} {n:a1} = {k:new} {t:Aluno}();',
+    steps: [
+      { objects: [{ id: 'p', className: 'Aluno', blueprint: true, fields: [{ name: 'nota' }] }] },
+      {
+        objects: [aluno('#A1', '8'), aluno('#A2', '6')],
+        chests: [{ id: 'a1', label: 'a1', item: '#A1', points: '#A1' }],
+      },
+      { objects: null, chests: [] },
+    ],
+  };
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }));
+  const render = (step: number) => {
+    const fixture = TestBed.createComponent(SceneView);
+    fixture.componentRef.setInput('slide', slide);
+    fixture.componentRef.setInput('syntax', 'java');
+    fixture.componentRef.setInput('step', step);
+    fixture.detectChanges();
+    return fixture;
+  };
+
+  it('mostra a planta, depois os objetos lado a lado com o baú, e os tira com null', () => {
+    expect(render(0).nativeElement.querySelector('.object.is-blueprint')).not.toBeNull();
+    const two = render(1);
+    expect(two.nativeElement.querySelectorAll('kit-object').length).toBe(2);
+    expect(two.nativeElement.querySelector('kit-chest')).not.toBeNull();
+    expect(render(2).nativeElement.querySelector('kit-object')).toBeNull();
+  });
+
+  it('com baús na mesma cena, os objetos encolhem (mesma escala em todas as etapas)', () => {
+    const z0 = render(0).componentInstance.objectsZoom();
+    const z1 = render(1).componentInstance.objectsZoom();
+    expect(z0).toBe(z1);
+    expect(z0).toBeLessThan(1);
+  });
+});

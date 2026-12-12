@@ -27,4 +27,31 @@ describe('javaSource (check:java)', () => {
   it('mantém os imports do trecho no topo', () => {
     expect(javaSource('import java.util.List;\nint x = 1;').startsWith('import java.util.List;\npublic class Main {')).toBeTrue();
   });
+
+  it('com // no main, as classes ficam no nível do arquivo, fora da Main', () => {
+    const code = [
+      'class Aluno {',
+      '    String nome = "";',
+      '}',
+      'abstract class Forma {',
+      '    abstract double area();',
+      '}',
+      'interface Pagavel {',
+      '    void pagar(double valor);',
+      '}',
+      'static int dobro(int n) {',
+      '    return n * 2;',
+      '}',
+      '// no main',
+      'Aluno a1 = new Aluno();',
+    ].join('\n');
+    const src = javaSource(code);
+    const mainAt = src.indexOf('public class Main {');
+    for (const decl of ['class Aluno {', 'abstract class Forma {', 'interface Pagavel {']) {
+      expect(src.indexOf(`\n${decl}`)).withContext(decl).toBeGreaterThan(-1);
+      expect(src.indexOf(decl)).withContext(decl).toBeLessThan(mainAt);
+    }
+    expect(src.indexOf('  static int dobro(int n) {')).toBeGreaterThan(mainAt);
+    expect(src.indexOf('    Aluno a1 = new Aluno();')).toBeGreaterThan(src.indexOf('public static void main'));
+  });
 });

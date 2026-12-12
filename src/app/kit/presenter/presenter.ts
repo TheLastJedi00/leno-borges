@@ -16,6 +16,7 @@ import {
   MODES,
   findLesson,
   lessonPath,
+  lessonText,
   nextLesson,
   stepCount,
   syntaxNames,
@@ -50,10 +51,12 @@ export class Presenter {
   private readonly upNext = nextLesson(this.trackSlug, this.lessonSlug);
 
   readonly lessonTitle = computed(
-    () => this.t().kit.tracks[this.trackSlug]?.lessons[this.lessonSlug]?.title ?? '',
+    () => lessonText(this.t().kit.tracks, this.trackSlug, this.lessonSlug)?.title ?? '',
   );
   readonly upNextTitle = computed(() =>
-    this.upNext ? (this.t().kit.tracks[this.trackSlug]?.lessons[this.upNext.slug]?.title ?? '') : '',
+    this.upNext
+      ? (lessonText(this.t().kit.tracks, this.upNext.track.slug, this.upNext.lesson.slug)?.title ?? '')
+      : '',
   );
   readonly syntaxOptions = computed(() =>
     (this.found?.lesson.syntaxes ?? []).map((s) => ({ value: s, label: syntaxNames[s].short })),
@@ -96,7 +99,7 @@ export class Presenter {
     const syntax = resolveSyntax(query.get('sintaxe'), prefs.syntax(), lesson.syntaxes);
     const mode = resolveMode(query.get('roteiro'), prefs.mode());
     const deck = await lesson.load();
-    this.state.init(deck, lesson, syntax, mode, 0, this.upNext);
+    this.state.init(deck, lesson, syntax, mode, 0, this.upNext?.lesson);
     this.state.onFollow = () => this.followNext();
     // Ao conectar, pede o estado à janela da turma (se ela estiver aberta)
     this.state.connect(`kit:${this.trackSlug}/${this.lessonSlug}`, true);
@@ -104,9 +107,9 @@ export class Presenter {
 
   /** Segue junto com a turma: abre a janela do apresentador da próxima aula. */
   private followNext() {
-    const upNext = this.upNext;
-    if (!upNext) return;
-    this.router.navigate([lessonPath(this.trackSlug, upNext.slug), 'apresentador'], {
+    if (!this.upNext) return;
+    const { track, lesson: upNext } = this.upNext;
+    this.router.navigate([lessonPath(track.slug, upNext.slug), 'apresentador'], {
       queryParams: {
         sintaxe: resolveSyntax(this.state.syntax(), prefs.syntax(), upNext.syntaxes),
         roteiro: this.state.mode(),

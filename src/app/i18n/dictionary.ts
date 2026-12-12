@@ -5,7 +5,7 @@ import type {
   Metric,
   SkillGroup,
 } from '../pages/home/home.data';
-import type { LessonId, Mode, TrackId } from '../kit/kit.data';
+import type { Mode, TrackTexts } from '../kit/kit.data';
 
 export type Lang = 'en' | 'fr' | 'pt';
 
@@ -77,14 +77,7 @@ export interface Dictionary {
     };
     modes: Record<Mode, string>;
     modeHints: Record<Mode, string>;
-    tracks: Record<
-      TrackId,
-      {
-        title: string;
-        description: string;
-        lessons: Record<LessonId, { title: string; summary: string; duration: string }>;
-      }
-    >;
+    tracks: TrackTexts;
     player: {
       loading: string;
       controls: string;
@@ -164,6 +157,11 @@ export interface Dictionary {
       stackFile: string;
       /** Antes do valor do return, para leitor de tela: "devolve 8". */
       stackReturns: string;
+      /** Objeto da aula de classes, para leitor de tela: "objeto Aluno em #A1: ...". */
+      objectLabel: string;
+      objectBlueprint: string;
+      objectAt: string;
+      objectMethods: string;
     };
   };
 }

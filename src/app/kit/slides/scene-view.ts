@@ -9,6 +9,7 @@ import { List, listLayout } from '../ui/list/list';
 import { Loop, loopLayout } from '../ui/loop/loop';
 import { Sorter, sorterLayout } from '../ui/switch/sorter';
 import { Stack, stackSize } from '../ui/stack/stack';
+import { KitObject, OBJECT_GAP, objectsSize } from '../ui/object/object';
 import { I18n } from '../../i18n/i18n';
 import { Code } from '../ui/code/code';
 import { codeWithValue, fitFontSize, parseCode, sceneAt } from '../ui/code/code-markup';
@@ -74,7 +75,7 @@ export function chestsFor(state: SceneStep, syntax: Syntax): ChestState[] {
 /** Slide de cena: baús animados por etapa, com código e saída opcionais ao lado. */
 @Component({
   selector: 'kit-scene-view',
-  imports: [ChestRow, Code, Scale, Circuit, Flow, Sorter, List, Loop, Stack],
+  imports: [ChestRow, Code, Scale, Circuit, Flow, Sorter, List, Loop, Stack, KitObject],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
   template: `
@@ -121,10 +122,21 @@ export function chestsFor(state: SceneStep, syntax: Syntax): ChestState[] {
             @if (list(); as li) {
               <kit-list class="kit-fade" [style.zoom]="listZoom()" [state]="li"></kit-list>
             }
+            @if (objects().length) {
+              <div
+                class="kit-fade flex items-start justify-center"
+                [style.gap.px]="objectGap"
+                [style.zoom]="objectsZoom()"
+              >
+                @for (o of objects(); track o.id) {
+                  <kit-object animate.enter="kit-rise" [state]="o" [syntax]="syntax()"></kit-object>
+                }
+              </div>
+            }
             @if (chests().length) {
               <kit-chest-row
                 class="self-stretch"
-                [style.zoom]="compare() || loop() || stack() ? 0.6 : zoom()"
+                [style.zoom]="compare() || loop() || stack() || objects().length ? 0.6 : zoom()"
                 [chests]="chests()"
                 [syntax]="syntax()"
               ></kit-chest-row>
@@ -234,13 +246,32 @@ export class SceneView {
       .map((s) => stackSize(s, this.t().kit.exercise.stackFile));
     const shared = steps.some((_, i) => {
       const st = sceneAt(steps, i);
-      return (pick(st.chests, this.syntax()) ?? []).length > 0 || !!st.list;
+      return (pick(st.chests, this.syntax()) ?? []).length > 0 || !!st.list || !!st.objects;
     });
     return Math.min(1.25, flowZoom(sizes, !!this.code())) * (shared ? 0.8 : 1);
+  });
+  readonly objects = computed(() => pick(this.state().objects ?? undefined, this.syntax()) ?? []);
+  readonly objectGap = OBJECT_GAP;
+  /**
+   * Mesma escala em todas as etapas: a da fileira de objetos maior do slide, sem passar de 1,2.
+   * Com pilha, baús ou gaveteiro na mesma cena, os objetos dividem a altura com eles.
+   */
+  readonly objectsZoom = computed(() => {
+    const steps = this.slide().steps;
+    const states = steps.map((_, i) => sceneAt(steps, i));
+    const sizes = states
+      .map((st) => pick(st.objects ?? undefined, this.syntax()) ?? [])
+      .filter((list) => list.length)
+      .map((list) => objectsSize(list, this.syntax()));
+    const others = (st: SceneStep) =>
+      [(pick(st.chests, this.syntax()) ?? []).length > 0, !!st.stack, !!st.list].filter(Boolean).length;
+    const shared = Math.max(0, ...states.map(others));
+    return Math.min(1.2, flowZoom(sizes, !!this.code())) * (shared >= 2 ? 0.6 : shared ? 0.85 : 1);
   });
   readonly hasFigure = computed(
     () =>
       !!this.stack() ||
+      this.objects().length > 0 ||
       !!this.loop() ||
       !!this.list() ||
       !!this.compare() ||

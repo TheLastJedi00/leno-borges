@@ -21,9 +21,10 @@ import {
   MODES,
   findLesson,
   lessonPath,
+  lessonNumber,
+  lessonText,
   nextLesson,
   syntaxNames,
-  tracks,
   type LessonId,
   type TrackId,
 } from '../kit.data';
@@ -60,18 +61,18 @@ export class Player {
   private readonly upNext = nextLesson(this.trackSlug, this.lessonSlug);
 
   readonly lessonTitle = computed(
-    () => this.t().kit.tracks[this.trackSlug]?.lessons[this.lessonSlug]?.title ?? '',
+    () => lessonText(this.t().kit.tracks, this.trackSlug, this.lessonSlug)?.title ?? '',
   );
 
-  /** Título e número ("1.2") da próxima aula da trilha, mostrados no convite do fim. */
+  /** Título e número ("1.2") da próxima aula (da trilha ou da seguinte), no convite do fim. */
   readonly upNextTitle = computed(() =>
-    this.upNext ? (this.t().kit.tracks[this.trackSlug]?.lessons[this.upNext.slug]?.title ?? '') : '',
+    this.upNext
+      ? (lessonText(this.t().kit.tracks, this.upNext.track.slug, this.upNext.lesson.slug)?.title ?? '')
+      : '',
   );
-  readonly upNextNumber = computed(() => {
-    const track = this.found?.track;
-    if (!track || !this.upNext) return '';
-    return `${tracks.indexOf(track) + 1}.${track.lessons.indexOf(this.upNext) + 1}`;
-  });
+  readonly upNextNumber = computed(() =>
+    this.upNext ? lessonNumber(this.upNext.track, this.upNext.lesson) : '',
+  );
   private readonly followButton = viewChild<ElementRef<HTMLButtonElement>>('followButton');
 
   readonly syntaxOptions = computed(() =>
@@ -103,7 +104,7 @@ export class Player {
     this.i18n.usePageMeta((d) => ({
       title: this.lessonTitle() + d.kit.meta.lessonSuffix,
       description:
-        d.kit.tracks[this.trackSlug]?.lessons[this.lessonSlug]?.summary ?? d.kit.meta.description,
+        lessonText(d.kit.tracks, this.trackSlug, this.lessonSlug)?.summary ?? d.kit.meta.description,
     }));
 
     this.load();
@@ -131,7 +132,7 @@ export class Player {
     const mode = resolveMode(query.get('roteiro'), prefs.mode());
     const index = Number(this.route.snapshot.paramMap.get('slide')) - 1;
     const deck = await lesson.load();
-    this.state.init(deck, lesson, syntax, mode, index, this.upNext);
+    this.state.init(deck, lesson, syntax, mode, index, this.upNext?.lesson);
     this.state.onFollow = () => this.followNext();
     this.state.connect(`kit:${this.trackSlug}/${this.lessonSlug}`);
   }
@@ -153,9 +154,9 @@ export class Player {
 
   /** Abre a próxima aula no slide 1, com a mesma sintaxe (se ela existir lá) e o mesmo roteiro. */
   private followNext() {
-    const upNext = this.upNext;
-    if (!upNext) return;
-    this.router.navigate([lessonPath(this.trackSlug, upNext.slug), 1], {
+    if (!this.upNext) return;
+    const { track, lesson: upNext } = this.upNext;
+    this.router.navigate([lessonPath(track.slug, upNext.slug), 1], {
       queryParams: {
         sintaxe: resolveSyntax(this.state.syntax(), prefs.syntax(), upNext.syntaxes),
         roteiro: this.state.mode(),
