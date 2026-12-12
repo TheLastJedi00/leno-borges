@@ -16,17 +16,42 @@ export const syntaxNames: Record<Syntax, { short: string; long: string }> = {
 export type Mode = 'essencial' | 'completo';
 export const MODES: readonly Mode[] = ['essencial', 'completo'];
 
-export type TrackId = 'logica-de-programacao';
-export type LessonId =
-  | 'variaveis-e-tipos'
-  | 'operadores-aritmeticos'
-  | 'operadores-relacionais'
-  | 'operadores-logicos'
-  | 'condicionais'
-  | 'switch-case'
-  | 'listas'
-  | 'lacos-de-repeticao'
-  | 'funcoes';
+/** Aulas de cada trilha (o dicionário exige os textos de cada uma na trilha certa). */
+export interface TrackLessons {
+  'logica-de-programacao':
+    | 'variaveis-e-tipos'
+    | 'operadores-aritmeticos'
+    | 'operadores-relacionais'
+    | 'operadores-logicos'
+    | 'condicionais'
+    | 'switch-case'
+    | 'listas'
+    | 'lacos-de-repeticao'
+    | 'funcoes';
+  'programacao-orientada-a-objetos': never;
+}
+export type TrackId = keyof TrackLessons;
+export type LessonId = TrackLessons[TrackId];
+
+/** Textos de catálogo de uma aula (título, resumo, duração), por trilha, no dicionário. */
+export interface LessonText {
+  title: string;
+  summary: string;
+  duration: string;
+}
+export type TrackTexts = {
+  [T in TrackId]: {
+    title: string;
+    description: string;
+    lessons: Record<TrackLessons[T], LessonText>;
+  };
+};
+
+/** Textos da aula no dicionário (`undefined` para trilha ou aula desconhecida). */
+export function lessonText(texts: TrackTexts, track: string, lesson: string): LessonText | undefined {
+  const lessons = (texts as Record<string, { lessons: Record<string, LessonText> } | undefined>)[track]?.lessons;
+  return lessons?.[lesson];
+}
 
 export interface Lesson {
   slug: LessonId;
@@ -597,6 +622,10 @@ export const tracks: Track[] = [
       },
     ],
   },
+  {
+    slug: 'programacao-orientada-a-objetos',
+    lessons: [],
+  },
 ];
 
 export function findLesson(
@@ -608,17 +637,29 @@ export function findLesson(
   return track && lesson ? { track, lesson } : undefined;
 }
 
-/** Aula seguinte na mesma trilha (convite "seguir para a próxima aula" no fim da apresentação). */
+/**
+ * Aula seguinte (convite "seguir para a próxima aula" no fim da apresentação): a próxima da
+ * trilha ou, depois da última, a primeira da trilha seguinte. A última aula da última trilha não
+ * tem convite.
+ */
 export function nextLesson(
   trackSlug: string | null | undefined,
   lessonSlug: string | null | undefined,
   list: Track[] = tracks,
-): Lesson | undefined {
-  const lessons = list.find((t) => t.slug === trackSlug)?.lessons ?? [];
-  const index = lessons.findIndex((l) => l.slug === lessonSlug);
-  return index >= 0 ? lessons[index + 1] : undefined;
+): { track: Track; lesson: Lesson } | undefined {
+  const t = list.findIndex((tr) => tr.slug === trackSlug);
+  const index = t < 0 ? -1 : list[t].lessons.findIndex((l) => l.slug === lessonSlug);
+  if (index < 0) return undefined;
+  if (index + 1 < list[t].lessons.length) return { track: list[t], lesson: list[t].lessons[index + 1] };
+  const following = list.slice(t + 1).find((tr) => tr.lessons.length);
+  return following ? { track: following, lesson: following.lessons[0] } : undefined;
 }
 
-export function lessonPath(track: TrackId, lesson: LessonId): string {
+/** Número da aula no catálogo e no convite: trilha e posição, a partir de 1 (`2.1`). */
+export function lessonNumber(track: Track, lesson: Lesson, list: Track[] = tracks): string {
+  return `${list.indexOf(track) + 1}.${track.lessons.indexOf(lesson) + 1}`;
+}
+
+export function lessonPath(track: TrackId, lesson: LessonId | string): string {
   return `/kit/${track}/${lesson}`;
 }
