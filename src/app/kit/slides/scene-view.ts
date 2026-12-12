@@ -29,9 +29,11 @@ const MIN_ONE_ROW_ZOOM = 0.65;
 /**
  * Tamanho da fonte do código: menor quando o trecho é comprido, para o código e a saída caberem
  * na altura livre do palco (~476px com uma linha de legenda). Até 6 linhas sozinho e até 7 ao
- * lado de uma ilustração, fica como sempre foi (30 e 26).
+ * lado de uma ilustração, fica como sempre foi (30 e 26). A partir de 12 linhas (classe com
+ * construtor e o `main`), 20.
  */
 export function codeFontSize(lines: number, withFigure: boolean): number {
+  if (lines >= 12) return 20;
   if (withFigure) return lines <= 7 ? 26 : lines <= 8 ? 24 : 22;
   return lines <= 6 ? 30 : lines <= 7 ? 26 : lines <= 8 ? 24 : 22;
 }
