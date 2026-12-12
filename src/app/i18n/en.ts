@@ -515,6 +515,8 @@ export const en: Dictionary = {
       objectBlueprint: 'class blueprint',
       objectAt: 'at',
       objectPrivate: 'private',
+      objectInherited: 'inherited from',
+      objectOverridden: 'overridden in',
       objectMethods: 'methods',
     },
   },
