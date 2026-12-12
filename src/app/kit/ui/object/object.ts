@@ -21,7 +21,10 @@ function cellText(f: ObjectField, syntax: Syntax): string {
 /** Tamanho de um objeto no palco (para a escala fixa do slide). */
 export function objectSize(o: ObjectState, syntax: Syntax): { width: number; height: number } {
   const head = (o.className.length + (o.address?.length ?? 0) + 2) * CHAR + 2 * PAD + 24;
-  const row = Math.max(0, ...o.fields.map((f) => (f.name.length + cellText(f, syntax).length) * CHAR + 56));
+  const row = Math.max(
+    0,
+    ...o.fields.map((f) => (f.name.length + cellText(f, syntax).length) * CHAR + 56 + (f.locked ? 26 : 0)),
+  );
   const buttons = (o.methods ?? []).reduce((sum, m) => sum + (m.name.length + 2) * CHAR + 40, 0);
   return {
     width: Math.max(MIN_W, head, row + 2 * PAD, buttons + 2 * PAD),
@@ -68,8 +71,26 @@ export function objectsSize(list: ObjectState[], syntax: Syntax): { width: numbe
       </div>
       <div class="fields" aria-hidden="true">
         @for (f of o.fields; track f.name) {
-          <div class="field" [class.is-focus]="f.focus" [class.is-error]="f.error" animate.enter="kit-rise">
-            <span class="field-name">{{ f.name }}</span>
+          <div
+            class="field"
+            [class.is-focus]="f.focus"
+            [class.is-error]="f.error"
+            [class.is-locked]="f.locked"
+            animate.enter="kit-rise"
+          >
+            <span class="field-name"
+              >{{ f.name }}
+              @if (f.locked) {
+                <svg class="lock" [class.is-open]="f.open" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2.5" />
+                  <path
+                    [attr.d]="f.open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'"
+                    fill="none"
+                    stroke-width="2.4"
+                  />
+                </svg>
+              }
+            </span>
             @if (f.value !== undefined) {
               @for (v of [f.value]; track v) {
                 <span class="field-value" animate.enter="value-in">{{ v }}</span>
@@ -107,7 +128,9 @@ export class KitObject {
     const o = this.state();
     const kind = o.blueprint ? ex.objectBlueprint : ex.objectLabel;
     const at = o.address ? ` ${ex.objectAt} ${o.address}` : '';
-    const fields = o.fields.map((f) => `${f.name} ${cellText(f, this.syntax())}`.trim()).join(', ');
+    const fields = o.fields
+      .map((f) => `${f.name}${f.locked ? ` (${ex.objectPrivate})` : ''} ${cellText(f, this.syntax())}`.trim())
+      .join(', ');
     const methods = o.methods?.length ? `; ${ex.objectMethods}: ${o.methods.map((m) => m.name).join(', ')}` : '';
     return `${kind} ${o.className}${at}: ${fields}${methods}`;
   });

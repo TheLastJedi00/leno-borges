@@ -302,6 +302,10 @@ export interface ObjectField {
   focus?: boolean;
   /** Acesso recusado (vermelho). */
   error?: boolean;
+  /** Privado (`private`, `#`): compartimento com cadeado. */
+  locked?: boolean;
+  /** Cadeado aberto: o acesso vem de dentro do objeto (um método dele). */
+  open?: boolean;
 }
 
 /** Botão do objeto (método). */
@@ -532,6 +536,8 @@ export interface BranchChoice {
   laps?: number;
   /** Valor que a função devolve com esse valor, como no código (`"Aprovado"`) (pilha). */
   returns?: string;
+  /** Valores dos compartimentos (por nome) dos objetos depois de rodar com esse valor. */
+  fields?: Record<string, string>;
 }
 
 /**
@@ -559,6 +565,8 @@ export interface BranchSlide extends SlideBase {
    * devolve o `returns` do valor.
    */
   stack?: BySyntax<Omit<StackState, 'returning'>>;
+  /** Objetos; os compartimentos recebem os valores de `fields` do valor escolhido. */
+  objects?: BySyntax<ObjectState[]>;
   choices: BranchChoice[];
   /** Valor escolhido no começo (índice em `choices`). */
   start?: number;

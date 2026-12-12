@@ -101,6 +101,42 @@
   color: var(--color-kit-name);
 }
 
+/* Cadeado do compartimento privado: fechado, aberto por dentro, tremendo no acesso de fora */
+.field-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lock {
+  width: 20px;
+  height: 20px;
+  fill: var(--color-kit-name);
+  stroke: var(--color-kit-name);
+}
+
+.lock.is-open {
+  fill: var(--color-kit-value);
+  stroke: var(--color-kit-value);
+}
+
+.field.is-locked.is-error .lock {
+  fill: var(--color-kit-error);
+  stroke: var(--color-kit-error);
+  animation: lock-shake 0.5s ease both;
+}
+
+@keyframes lock-shake {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+
 .field-value {
   padding: 0 12px;
   color: var(--color-kit-value);
@@ -169,7 +205,9 @@
   .object,
   .field,
   .method,
-  .value-in {
+  .value-in,
+  .lock,
+  .field.is-locked.is-error .lock {
     animation: none;
     transition: none;
   }
