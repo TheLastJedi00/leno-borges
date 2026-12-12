@@ -432,7 +432,14 @@ export const fr: Dictionary = {
       'programacao-orientada-a-objetos': {
         title: 'Programmation orientée objet',
         description: 'Organiser le code en objets : les quatre piliers, un par cours.',
-        lessons: {},
+        lessons: {
+          'classes-e-objetos': {
+            title: 'Classes et objets',
+            summary:
+              'Comment réunir les données et le comportement d’une chose dans un objet, expliqué avec le plan d’un coffre et les coffres construits à partir de lui.',
+            duration: '10 min à 3 h',
+          },
+        },
       },
     },
     player: {

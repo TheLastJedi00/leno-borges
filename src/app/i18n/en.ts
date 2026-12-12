@@ -429,7 +429,14 @@ export const en: Dictionary = {
       'programacao-orientada-a-objetos': {
         title: 'Object-Oriented Programming',
         description: 'Organizing code into objects: the four pillars, one per lesson.',
-        lessons: {},
+        lessons: {
+          'classes-e-objetos': {
+            title: 'Classes and Objects',
+            summary:
+              'How to bring a thing’s data and behaviour together in one object, explained with a chest blueprint and the chests built from it.',
+            duration: '10 min to 3 h',
+          },
+        },
       },
     },
     player: {
