@@ -526,6 +526,8 @@ export const fr: Dictionary = {
       objectPrivate: 'privé',
       objectInherited: 'hérité de',
       objectOverridden: 'redéfini dans',
+      objectAbstract: 'abstraite',
+      objectContract: 'signe le contrat',
       objectMethods: 'méthodes',
     },
   },

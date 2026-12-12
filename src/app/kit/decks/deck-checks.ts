@@ -362,6 +362,17 @@ export function objectProblems(deck: Deck, syntaxes: readonly Syntax[]): string[
               problems.push(`${where}: ${item.name} herdado de ${item.inherited}, que não é mãe de ${o.className}`);
             }
           }
+          // Contrato assinado: o objeto tem cada botão exigido (salvo quando o slide mostra o erro).
+          for (const c of o.contracts ?? []) {
+            for (const name of c.methods) {
+              const m = o.methods?.find((x) => x.name === name);
+              if (!m && !o.error) problems.push(`${where}: ${o.className} assina ${c.name} sem ${name}`);
+              if (m?.abstract && !m.error && !o.blueprint && !o.error) {
+                problems.push(`${where}: ${o.className} é objeto e tem ${name} abstrato`);
+              }
+            }
+          }
+          if (o.abstract && !o.blueprint) problems.push(`${where}: ${o.className} é abstrata e virou objeto`);
           for (const m of o.methods ?? []) {
             if (m.overridden && !m.inherited) {
               problems.push(`${where}: ${m.name} sobrescrito sem dizer de qual mãe veio`);

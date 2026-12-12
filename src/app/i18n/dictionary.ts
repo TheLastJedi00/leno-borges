@@ -162,6 +162,10 @@ export interface Dictionary {
       objectBlueprint: string;
       objectAt: string;
       objectMethods: string;
+      /** Selo da classe abstrata (aparece na planta) e rótulo do botão abstrato. */
+      objectAbstract: string;
+      /** Placa de interface: `assina o contrato Pagavel`. */
+      objectContract: string;
       /** Item que veio da classe mãe: `herdado de Pessoa`. */
       objectInherited: string;
       /** Botão herdado reescrito pela filha: `sobrescrito em Professor`. */

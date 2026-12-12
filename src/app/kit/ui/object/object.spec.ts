@@ -113,6 +113,43 @@ describe('KitObject (componente)', () => {
       /nome \(\S+ \S+ Pessoa\) "Rui".*apresentar \(\S+ \S+ Pessoa\) \(\S+ \S+ Professor\)/,
     );
   });
+  it('abstrata: selo na planta, botão só contorno, erro no new e no botão vazio', () => {
+    const forma: ObjectState = {
+      id: 'forma',
+      className: 'Forma',
+      blueprint: true,
+      abstract: true,
+      fields: [],
+      methods: [{ name: 'area', abstract: true }],
+    };
+    const el = render(forma);
+    expect(el.querySelector('.object.is-abstract .seal')).not.toBeNull();
+    expect(el.querySelector('.method.is-abstract')).not.toBeNull();
+    expect(render({ ...forma, error: true }).querySelector('.is-abstract.is-error .seal')).not.toBeNull();
+    expect(el.querySelector('[role="img"]')!.getAttribute('aria-label')).toContain('Forma (');
+    const vazio = render({ ...forma, abstract: false, methods: [{ name: 'area', abstract: true, error: true }] });
+    expect(vazio.querySelector('.method.is-abstract.is-error')).not.toBeNull();
+  });
+
+  it('contratos: uma placa por interface; botão exigido que falta fica vermelho', () => {
+    const pato: ObjectState = {
+      id: 'p',
+      className: 'Pato',
+      address: '#P1',
+      fields: [],
+      methods: [{ name: 'nadar' }],
+      contracts: [
+        { name: 'Nadador', methods: ['nadar'] },
+        { name: 'Voador', methods: ['voar'] },
+      ],
+    };
+    const el = render(pato);
+    expect(el.querySelectorAll('.contract').length).toBe(2);
+    expect(el.querySelectorAll('.contract-method.is-missing').length).toBe(1);
+    expect(el.querySelector('[role="img"]')!.getAttribute('aria-label')).toMatch(/Nadador.*Voador/);
+    const withPlates = objectSize(pato, 'java').width;
+    expect(withPlates).toBeGreaterThan(objectSize({ ...pato, contracts: undefined }, 'java').width);
+  });
 });
 
 describe('objeto (faixas)', () => {
