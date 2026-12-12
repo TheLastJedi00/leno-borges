@@ -5,6 +5,7 @@ import {
   type Slide,
   type Syntax,
   flowRoute,
+  parentsOf,
   pick,
   sorterRoute,
   stepCount,
@@ -354,6 +355,18 @@ export function objectProblems(deck: Deck, syntaxes: readonly Syntax[]): string[
             problems.push(`${where}: a planta ${o.className} tem endereço ou valor`);
           }
           if (!o.blueprint && !o.address) problems.push(`${where}: objeto ${o.id} sem endereço`);
+          // Herdado vai para a faixa de uma mãe que o objeto tem; sobrescrito é sempre herdado.
+          const parents = parentsOf(o);
+          for (const item of [...o.fields, ...(o.methods ?? [])]) {
+            if (item.inherited && !parents.includes(item.inherited)) {
+              problems.push(`${where}: ${item.name} herdado de ${item.inherited}, que não é mãe de ${o.className}`);
+            }
+          }
+          for (const m of o.methods ?? []) {
+            if (m.overridden && !m.inherited) {
+              problems.push(`${where}: ${m.name} sobrescrito sem dizer de qual mãe veio`);
+            }
+          }
         }
         // Compartimento trancado só muda por dentro: a sala do topo é um método do próprio objeto.
         if (i > 0) {
