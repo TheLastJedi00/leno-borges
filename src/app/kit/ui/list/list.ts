@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { I18n } from '../../../i18n/i18n';
-import type { ListState } from '../../kit.data';
+import type { ListItem, ListState } from '../../kit.data';
 
 /** Largura de um caractere da JetBrains Mono a 22px (0,6 em). */
 const CHAR = 13.2;
@@ -17,6 +17,7 @@ const SKIP_W = 40;
 export interface ListSlot {
   id: string;
   value: string;
+  object?: ListItem['object'];
   /** Posição da gaveta: é o índice. */
   index: number;
   x: number;
@@ -38,13 +39,17 @@ export interface ListLayout {
 /** Geometria do gaveteiro: gavetas da mesma largura, lado a lado, com o índice embaixo. */
 export function listLayout(state: ListState): ListLayout {
   const n = state.items.length;
-  const longest = Math.max(state.name.length, ...state.items.map((i) => i.value.length));
+  const longest = Math.max(
+    state.name.length,
+    ...state.items.map((i) => Math.max(i.value.length, i.object ? i.object.method.length + 2 : 0)),
+  );
   const drawerW = Math.max(96, Math.ceil(longest * CHAR) + 32);
   const pitch = drawerW + GAP;
   const cabinetW = PAD * 2 + Math.max(1, n) * pitch - GAP;
   const slots: ListSlot[] = state.items.map((item, i) => ({
     id: item.id,
     value: item.value,
+    object: item.object,
     index: i,
     x: PAD + i * pitch,
     focus: state.focus === i,
@@ -103,7 +108,12 @@ export function listLayout(state: ListState): ListLayout {
             [style.left.px]="s.x"
             [style.width.px]="l.drawerW"
           >
-            <span class="value">{{ s.value }}</span>
+            @if (s.object; as o) {
+              <span class="value is-class">{{ s.value }}</span>
+              <span class="mini-method" [class.is-active]="o.active">{{ o.method }}()</span>
+            } @else {
+              <span class="value">{{ s.value }}</span>
+            }
             <span class="index">{{ s.index }}</span>
           </div>
         }
@@ -135,7 +145,10 @@ export class List {
   /** Leitor de tela: `frutas: 0 "maçã", 1 "uva"` e o índice fora da lista, se houver. */
   readonly description = computed(() => {
     const st = this.state();
-    const items = st.items.map((item, i) => `${i} ${item.value}`).join(', ');
+    const ex = this.t().kit.exercise;
+    const items = st.items
+      .map((item, i) => `${i} ${item.object ? `${ex.objectLabel} ${item.value}` : item.value}`)
+      .join(', ');
     const ghost = this.layout().ghost;
     const outside = ghost ? `; ${st.name}[${ghost.index}]: ${this.t().kit.exercise.outsideList}` : '';
     return `${st.name}: ${items}${outside}`;
