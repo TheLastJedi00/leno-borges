@@ -312,3 +312,25 @@ describe('objectProblems com contratos e classes abstratas', () => {
     expect(objectProblems(deckWith({ ...pix, abstract: true }), ['ts']).length).toBe(1);
   });
 });
+
+describe('branchProblems com valor marcado', () => {
+  it('troca o @@ por um valor com marcação antes de rodar', () => {
+    const deck: Deck = {
+      slides: [
+        {
+          id: 'b',
+          kind: 'branch',
+          depth: 'extra',
+          title: 't',
+          lead: 'l',
+          notes: ['n'],
+          variable: 'x',
+          code: '{k:const} {n:x} = @@;\n{f:console.log}({n:x});',
+          choices: [{ value: '{t:String}({v:2})', output: '2' }],
+          goals: ['2'],
+        },
+      ],
+    };
+    expect(branchProblems(deck)).toEqual([]);
+  });
+});

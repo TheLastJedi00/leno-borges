@@ -175,14 +175,15 @@ export function branchProblems(deck: Deck): string[] {
   const problems: string[] = [];
   for (const slide of deck.slides) {
     if (slide.kind !== 'branch') continue;
-    const code = plainCode(pick(slide.code, 'js') ?? '');
+    const markup = pick(slide.code, 'js') ?? '';
     const flow = pick(slide.flow, 'js');
     const sorter = pick(slide.sorter, 'js');
     const list = pick(slide.list, 'js');
     const loop = pick(slide.loop, 'js');
     for (const choice of slide.choices) {
       const expected = pick(choice.output, 'js') ?? '';
-      const actual = runJs(codeWithValue(code, choice.value));
+      // O valor pode ter marcação (`{k:new} {t:Circulo}()`): troca o `@@` antes de tirar a marcação.
+      const actual = runJs(plainCode(codeWithValue(markup, choice.value)));
       if (actual !== expected) {
         problems.push(`${slide.id}, valor ${choice.value}: imprime ${JSON.stringify(actual)}, o slide mostra ${JSON.stringify(expected)}`);
       }
