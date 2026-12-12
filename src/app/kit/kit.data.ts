@@ -108,6 +108,11 @@ export interface ChestState {
   focus?: 'label' | 'item' | 'type' | 'chest' | 'address';
   error?: boolean;
   dim?: boolean;
+  /**
+   * Id do objeto (`ObjectState.id`) cujo endereço o baú guarda: desenha a seta do baú até ele.
+   * O item do baú é o endereço do objeto (`#A1`).
+   */
+  points?: string;
 }
 
 /** Comparação desenhada na balança: um item em cada prato, operador no centro e a resposta. */
@@ -286,6 +291,45 @@ export interface StackState {
   returning?: string | null;
 }
 
+/** Compartimento do objeto (atributo): etiqueta, valor e, na planta, o tipo. */
+export interface ObjectField {
+  name: string;
+  /** Valor como no código (`"Ana"`, `8`); sem valor, o compartimento está vazio (planta). */
+  value?: string;
+  /** Tipo escrito no compartimento (na planta), por sintaxe. */
+  type?: BySyntax;
+  /** Compartimento em destaque (lido ou escrito nesta etapa). */
+  focus?: boolean;
+  /** Acesso recusado (vermelho). */
+  error?: boolean;
+}
+
+/** Botão do objeto (método). */
+export interface ObjectMethod {
+  name: string;
+  /** Apertado nesta etapa (o método está rodando). */
+  active?: boolean;
+}
+
+/**
+ * Objeto da aula de classes: a planta (classe, tracejada e sem valores) ou o baú construído a
+ * partir dela (objeto), com os compartimentos (atributos), os botões (métodos) e o endereço.
+ */
+export interface ObjectState {
+  /** Identidade estável entre etapas; os baús apontam para ela (`ChestState.points`). */
+  id: string;
+  className: string;
+  /** Endereço do objeto (`#A1`); a planta não tem. */
+  address?: string;
+  /** É a planta (a classe), não um objeto. */
+  blueprint?: boolean;
+  fields: ObjectField[];
+  methods?: ObjectMethod[];
+  focus?: boolean;
+  error?: boolean;
+  dim?: boolean;
+}
+
 /** Estado de uma etapa; cada etapa herda a anterior e sobrescreve só o que declara. */
 export interface SceneStep {
   caption?: BySyntax;
@@ -316,6 +360,8 @@ export interface SceneStep {
   loop?: BySyntax<LoopState> | null;
   /** Pilha de chamadas; `null` tira a pilha da cena. */
   stack?: BySyntax<StackState> | null;
+  /** Plantas e objetos; `null` tira os objetos da cena. */
+  objects?: BySyntax<ObjectState[]> | null;
 }
 
 interface SlideBase {

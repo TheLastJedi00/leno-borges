@@ -329,3 +329,39 @@ export function stackProblems(deck: Deck, syntaxes: readonly Syntax[]): string[]
   }
   return problems;
 }
+
+/**
+ * Objetos: todo baú que aponta para um objeto (`points`) guarda o endereço dele e o objeto está
+ * na mesma etapa; dois objetos da mesma etapa não repetem endereço; a planta não tem endereço
+ * nem valores.
+ */
+export function objectProblems(deck: Deck, syntaxes: readonly Syntax[]): string[] {
+  const problems: string[] = [];
+  for (const slide of deck.slides) {
+    const steps = slide.kind === 'scene' ? slide.steps : slide.kind === 'predict' ? slide.trace : [];
+    for (const s of slide.syntaxes ?? syntaxes) {
+      steps.forEach((_, i) => {
+        const state = sceneAt(steps, i);
+        const where = `${slide.id} (${s}), etapa ${i + 1}`;
+        const objects = pick(state.objects ?? undefined, s) ?? [];
+        const addresses = objects.filter((o) => !o.blueprint).map((o) => o.address);
+        if (new Set(addresses).size !== addresses.length) problems.push(`${where}: endereço repetido`);
+        for (const o of objects) {
+          if (o.blueprint && (o.address || o.fields.some((f) => f.value !== undefined))) {
+            problems.push(`${where}: a planta ${o.className} tem endereço ou valor`);
+          }
+          if (!o.blueprint && !o.address) problems.push(`${where}: objeto ${o.id} sem endereço`);
+        }
+        for (const c of pick(state.chests, s) ?? []) {
+          if (!c.points) continue;
+          const target = objects.find((o) => o.id === c.points);
+          if (!target) problems.push(`${where}: o baú ${c.label} aponta para ${c.points}, que não está na cena`);
+          else if (c.item !== target.address) {
+            problems.push(`${where}: o baú ${c.label} guarda ${c.item}, o objeto está em ${target.address}`);
+          }
+        }
+      });
+    }
+  }
+  return problems;
+}
