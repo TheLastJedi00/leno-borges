@@ -201,7 +201,7 @@ export const code = {
   ]),
   /** Slide 21: a turma numa lista e o laço da aula 8. */
   classroom: bySyntax((s) => [
-    ...WITH_APPROVED(s),
+    ...aluno(s, [NOTA(s), `${method(s, 'aprovado', [], BOOL)} {k:return} {k:this}.{n:nota} >= {v:7}; }`]),
     ...noMain(s),
     s === 'java'
       ? '{t:List}<{t:Aluno}> {n:turma} = {t:List}.{f:of}({k:new} {t:Aluno}(), {k:new} {t:Aluno}(), {k:new} {t:Aluno}());'

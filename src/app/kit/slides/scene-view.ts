@@ -266,7 +266,7 @@ export class SceneView {
     const others = (st: SceneStep) =>
       [(pick(st.chests, this.syntax()) ?? []).length > 0, !!st.stack, !!st.list].filter(Boolean).length;
     const shared = Math.max(0, ...states.map(others));
-    return Math.min(1.2, flowZoom(sizes, !!this.code())) * (shared >= 2 ? 0.5 : shared ? 0.65 : 1);
+    return Math.min(1.2, flowZoom(sizes, !!this.code())) * (shared >= 2 ? 0.6 : shared ? 0.85 : 1);
   });
   readonly hasFigure = computed(
     () =>

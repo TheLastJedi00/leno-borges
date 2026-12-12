@@ -729,22 +729,22 @@ export const deck: Deck = {
             ts: 'Uma lista de alunos (aula 7): o tipo é Aluno[], e cada posição guarda um endereço.',
             java: 'Uma lista de alunos (aula 7): List<Aluno>, e cada posição guarda um endereço.',
           },
-          activeLine: M(7),
+          activeLine: M(5),
         },
         {
           caption: 'O laço da aula 8 percorre a turma e pergunta a cada aluno: aprovado?',
-          activeLine: M(11),
+          activeLine: M(9),
         },
         {
-          caption: 'Dois aprovados. Desafio: escrever a classe Produto, com nome, preco e comDesconto(pct).',
-          activeLine: M(13),
+          caption: 'Dois aprovados. Sua vez: a classe Produto, com comDesconto(pct).',
+          activeLine: M(11),
           output: '2',
         },
       ],
       notes: [
         'Junta tudo: lista, laço, if, método e objeto',
         'O aluno do meio ficou com a nota inicial, 0: preencher atributo por atributo é trabalhoso (a aula 2 resolve com o construtor)',
-        'Desafio: comDesconto(pct) devolve this.preco - this.preco * pct / 100; testar com preço 50 e 10% (45)',
+        'Desafio: Produto com nome e preco; comDesconto(pct) devolve this.preco - this.preco * pct / 100; testar com preço 50 e 10% (45)',
       ],
     },
 

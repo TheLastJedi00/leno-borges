@@ -54,6 +54,7 @@ export function ref(label: string, address: string, className: string, extra: Pa
     shape: 'any',
     typeName: { js: 'object', ts: className, java: className },
     points: address,
+    open: true,
     ...extra,
   };
 }
