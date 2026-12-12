@@ -5,6 +5,7 @@ import {
   type FlowState,
   type ListState,
   type LoopState,
+  type ObjectState,
   type SorterState,
   type StackState,
   type Syntax,
@@ -17,6 +18,7 @@ import { List, listLayout } from '../ui/list/list';
 import { Loop, loopLayout } from '../ui/loop/loop';
 import { Sorter, sorterLayout } from '../ui/switch/sorter';
 import { Stack, stackSize } from '../ui/stack/stack';
+import { KitObject, OBJECT_GAP, objectsSize } from '../ui/object/object';
 
 /** Espaço da ilustração na coluna da direita do exercício. */
 const FIG_W = 552;
@@ -38,6 +40,14 @@ function stackWith(base: Omit<StackState, 'returning'>, variable: string, value:
   return { frames, returning: returns ?? null };
 }
 
+/** Objetos com os compartimentos que o valor escolhido mudou (`fields`), em destaque. */
+export function objectsWith(base: ObjectState[], fields: Record<string, string> = {}): ObjectState[] {
+  return base.map((o) => ({
+    ...o,
+    fields: o.fields.map((f) => (f.name in fields ? { ...f, value: fields[f.name], focus: true } : f)),
+  }));
+}
+
 /**
  * Exercício "escolha o valor": a turma troca o valor da variável (botões, Tab e Enter) e vê o
  * caminho no fluxograma e a saída. Cada desafio pede uma saída. Nada é salvo: reiniciar volta ao
@@ -45,7 +55,7 @@ function stackWith(base: Omit<StackState, 'returning'>, variable: string, value:
  */
 @Component({
   selector: 'kit-branch-view',
-  imports: [Code, Flow, Sorter, List, Loop, Stack],
+  imports: [Code, Flow, Sorter, List, Loop, Stack, KitObject],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
   template: `
@@ -104,6 +114,17 @@ function stackWith(base: Omit<StackState, 'returning'>, variable: string, value:
           @if (list(); as li) {
             <div class="flex min-h-0 flex-1 items-center justify-center">
               <kit-list [style.zoom]="listZoom()" [state]="li"></kit-list>
+            </div>
+          }
+          @if (objects().length) {
+            <div
+              class="flex min-h-0 flex-1 items-center justify-center"
+              [style.gap.px]="objectGap"
+              [style.zoom]="objectsZoom()"
+            >
+              @for (o of objects(); track o.id) {
+                <kit-object [state]="o" [syntax]="syntax()"></kit-object>
+              }
             </div>
           }
         </div>
@@ -236,6 +257,20 @@ export class BranchView {
     const width = Math.max(...sizes.map((s) => s.width));
     const height = Math.max(...sizes.map((s) => s.height));
     return Math.min(1, FIG_W / width, FIG_H / height);
+  });
+  /** Objetos com os compartimentos do valor escolhido. */
+  readonly objects = computed(() =>
+    objectsWith(pick(this.slide().objects, this.syntax()) ?? [], this.current().fields),
+  );
+  readonly objectGap = OBJECT_GAP;
+  /** Escala fixa do slide: a dos valores mais largos; menor quando divide a coluna com a pilha. */
+  readonly objectsZoom = computed(() => {
+    const base = pick(this.slide().objects, this.syntax()) ?? [];
+    if (!base.length) return 1;
+    const sizes = this.slide().choices.map((c) => objectsSize(objectsWith(base, c.fields), this.syntax()));
+    const width = Math.max(...sizes.map((s) => s.width));
+    const height = Math.max(...sizes.map((s) => s.height));
+    return Math.min(1.1, FIG_W / width, FIG_H / height) * (this.slide().stack ? 0.6 : 1);
   });
   readonly goal = computed(() => this.slide().goals[this.index()]);
   readonly solved = computed(() => this.output() === this.goal());

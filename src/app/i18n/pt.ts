@@ -508,6 +508,7 @@ export const pt: Dictionary = {
       objectLabel: 'objeto',
       objectBlueprint: 'planta da classe',
       objectAt: 'em',
+      objectPrivate: 'privado',
       objectMethods: 'métodos',
     },
   },

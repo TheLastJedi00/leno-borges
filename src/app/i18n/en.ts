@@ -508,6 +508,7 @@ export const en: Dictionary = {
       objectLabel: 'object',
       objectBlueprint: 'class blueprint',
       objectAt: 'at',
+      objectPrivate: 'private',
       objectMethods: 'methods',
     },
   },

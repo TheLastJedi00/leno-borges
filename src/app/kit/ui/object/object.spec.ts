@@ -71,4 +71,20 @@ describe('KitObject (componente)', () => {
     expect(label).toContain('nome "Ana"');
     expect(label).toContain('aprovado');
   });
+
+  it('compartimento privado: cadeado fechado, aberto por dentro, vermelho no acesso de fora', () => {
+    const conta = (extra: object): ObjectState => ({
+      id: 'c',
+      className: 'Conta',
+      address: '#C1',
+      fields: [{ name: 'saldo', value: '100', locked: true, ...extra }],
+    });
+    const closed = render(conta({}));
+    expect(closed.querySelector('.field.is-locked .lock')).not.toBeNull();
+    expect(closed.querySelector('.lock.is-open')).toBeNull();
+    expect(closed.querySelector('[role="img"]')!.getAttribute('aria-label')).toMatch(/saldo \(\S+\) 100/);
+    expect(render(conta({ open: true })).querySelector('.lock.is-open')).not.toBeNull();
+    expect(render(conta({ error: true })).querySelector('.field.is-locked.is-error')).not.toBeNull();
+    expect(render({ ...ana }).querySelector('.lock')).toBeNull();
+  });
 });
